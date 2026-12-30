@@ -607,11 +607,79 @@ body.screen-open .scrim{opacity:.22}
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
 }
 
+/* ===== طبقة مؤثرات الرسم (فوق الكانفس وتحت الواجهة) ===== */
+.fx-layer{position:absolute;inset:0;pointer-events:none;z-index:2}
+#fxVig{background:radial-gradient(ellipse 78% 62% at 50% 56%,rgba(0,0,0,0) 40%,rgba(0,0,0,.30) 76%,rgba(0,0,0,.62) 100%)}
+#fxSpeed{inset:-14%;opacity:0;background-repeat:no-repeat;background-position:center;background-size:cover;transform:scale(1.02);will-change:opacity,transform;transition:opacity .12s linear}
+
+/* ===== السباق ضد الخصم ===== */
+.bar-head{flex-wrap:nowrap;gap:5px}
+.bar-head .chip{padding:3px 7px;font-size:10.5px}
+.bar-head .chip.speedo b{font-size:13px}
+.chip.race{gap:4px}
+.chip.race b{color:#8ce0a8}
+.chip.race i{font-style:normal;font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+.chip.race.second b{color:#ffb457}
+.race-line{margin:2px 0 10px;font-size:13px;font-weight:800;text-align:center;letter-spacing:.2px}
+.race-line.win{color:#7ce0a0}
+.race-line.lose{color:#ff9a8a}
+
+/* ===== التحديات ===== */
+.challenges{margin:8px 0 2px;padding:8px 10px;border-radius:13px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
+.ch-head{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:800;color:var(--dim);letter-spacing:.3px;margin-bottom:6px}
+.ch-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.ch-grid{display:flex;flex-direction:column;gap:4px;max-height:126px;overflow:auto;-webkit-overflow-scrolling:touch}
+.ch{display:grid;grid-template-columns:1fr auto;gap:1px 8px;padding:4px 7px;border-radius:9px;background:rgba(255,255,255,.03)}
+.ch-name{font-size:11px;font-weight:700;color:#dbe4f5;line-height:1.3}
+.ch-val{font-size:11px;font-weight:800;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ch.done{background:rgba(76,220,140,.10)}
+.ch.done .ch-name{color:#9ff0bf}
+.ch.done .ch-val{color:#7ce0a0}
+.ch-bar{grid-column:1/-1;height:3px;border-radius:2px;background:rgba(255,255,255,.09);overflow:hidden}
+.ch-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ffcf7a);border-radius:2px;transition:width .3s ease}
+.ch.done .ch-bar i{background:linear-gradient(90deg,#3fce86,#8ce0a8)}
+
+/* ===== شبكة البداية مظبوطة على شاشة الموبايل ===== */
+.panel.hero{padding:18px 16px 14px}
+.panel.hero .logo{margin:0 0 4px}
+.panel.hero .tags{margin:0 0 6px}
+.panel.hero .stats{margin:10px 0 2px}
+.panel.hero .field{margin:8px 0 0}
+.panel.hero .actions{margin-top:9px}
+.ch-grid{max-height:none}
+
+/* ===== سلّم قطع التطوير ===== */
+.up.part{flex-direction:column;align-items:stretch;gap:7px;padding:10px 11px}
+.up-head{display:flex;align-items:center;gap:9px}
+.up-head .info{flex:1;min-width:0;text-align:start}
+.up.part .name{display:flex;align-items:baseline;gap:7px;justify-content:space-between}
+.up.part .name .lvl{color:var(--accent);font-size:11px;font-weight:800}
+.statline{font-size:10.5px;color:var(--dim);font-weight:700;margin-top:2px}
+.statline b{color:#dbe6ff;font-variant-numeric:tabular-nums}
+.ladder{display:flex;gap:4px}
+.step{
+  flex:1;min-width:0;text-align:center;
+  font-size:9.5px;font-weight:800;letter-spacing:0;
+  padding:3px 2px;border-radius:7px;
+  border:1px solid rgba(255,255,255,.08);
+  color:rgba(200,212,235,.45);
+  background:rgba(255,255,255,.02);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.step.owned{color:#0c1220;background:linear-gradient(180deg,#7fe0a6,#3fc07d);border-color:transparent}
+.step.now{color:#fff;background:rgba(255,138,31,.22);border-color:rgba(255,138,31,.55)}
+.step.next{color:#ffd9a8;border-color:rgba(255,138,31,.45);border-style:dashed}
+.step.locked{opacity:.55}
+.buytxt{font-size:10.5px;color:var(--dim);font-weight:700}
+.buytxt b{color:#e8eefc}
+
 </style>
 </head>
 <body>
 <div id="app">
   <div id="scene"></div>
+  <div class="fx-layer" id="fxVig" aria-hidden="true"></div>
+  <div class="fx-layer" id="fxSpeed" aria-hidden="true"></div>
   <div class="scrim" aria-hidden="true"></div>
 
   <!-- ===== الواجهة العلوية أثناء اللعب ===== -->
@@ -636,6 +704,7 @@ body.screen-open .scrim{opacity:.22}
         <span class="chip">هدف <b id="targetLbl">15</b></span>
         <span class="chip shield">🛡 <b id="shieldLbl">—</b></span>
         <span class="chip speedo"><b id="speedLbl">0</b><i>كم/س</i></span>
+        <span class="chip race hidden" id="raceChip">🏁 <b id="raceLbl">1/2</b><i id="raceGap">0م</i></span>
       </div>
       <div class="progress"><div class="fill" id="progFill"></div></div>
     </div>
@@ -664,6 +733,8 @@ body.screen-open .scrim{opacity:.22}
       </div>
 
       <div class="stats" id="startStats"></div>
+
+      <div class="challenges" id="challengeList"></div>
 
       <div class="field">
         <label>مستوى الصعوبة</label>
@@ -741,6 +812,7 @@ body.screen-open .scrim{opacity:.22}
         <div><span>عملات</span><b id="stgCoins">0</b></div>
         <div><span>المكافأة</span><b id="stageBonus">+10</b></div>
       </div>
+      <p class="race-line" id="stageRace"></p>
       <div class="actions col">
         <button class="btn primary cta" id="toShopBtn" type="button">⚙ الجاراج وكمّل</button>
       </div>
@@ -757,6 +829,7 @@ body.screen-open .scrim{opacity:.22}
         <div><span>العملات</span><b id="winCoins">0</b></div>
         <div><span>أعلى نتيجة</span><b id="winBest">0</b></div>
       </div>
+      <p class="race-line" id="winNote"></p>
       <div class="actions col">
         <button class="btn primary cta" id="playAgainBtn" type="button">العب من الأول</button>
         <button class="btn ghost" id="winGarageBtn" type="button">⚙ الجاراج</button>
@@ -789,11 +862,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 <script>
 /* ---- car.js ---- */
 /* ============================================================
-   car.js — مصنع العربيات
-   الجسم بيتبني من بروفايل جانبي (Extrude) وبعدها بيتضيّق من
-   القدّام والخلف عشان ياخد شكل انسيابي، وفوقه كابينة زجاج،
-   عجلات بجنوط، فوانيس، سبويلر، ونيترو.
-   كل الأشكال بتتعمل مرة واحدة وتتشارك بين العربيات للأداء.
+   car.js — مصنع العربيات (نسخة الرسم التفصيلية)
+   الجسم: بروفايل جانبي مسحوب (Extrude) بحواف مدوّرة + تضييق تدريجي،
+   رفارف عجل حقيقية، كابينة بزجاج أمامي مايل ونوافذ جانبية، عجلات
+   بإطار وجنط وقرص فرامل، فوانيس بعدسة وهالة، وشغل طلاء clearcoat.
+   كل الأشكال بتتعمل مرة واحدة وتتشارك بين كل العربيات (أداء).
    ============================================================ */
 window.RR = window.RR || {};
 
@@ -803,86 +876,143 @@ window.RR = window.RR || {};
   const T = THREE;
 
   /* ---------- مقاسات ---------- */
-  const W = 1.88;              // عرض الجسم
+  const W = 1.86;              // عرض الجسم
   const HALF_W = 0.94;         // نص العرض للتصادم
   const HALF_L = 2.12;
   const WHEEL_R = 0.38;
-  const WHEEL_W = 0.34;
-  const BODY_TOP = 0.74;       // ارتفاع خط الكابينة
+  const WHEEL_W = 0.30;
 
-  /* ---------- مواد مشتركة ---------- */
-  const glassMat = new T.MeshStandardMaterial({
-    color: 0x1d3550, roughness: 0.07, metalness: 0.5, envMapIntensity: 1.6
+  /* ============================================================
+     المواد
+     ============================================================ */
+  const glassMat = new T.MeshPhysicalMaterial({
+    color: 0x101a2c, metalness: 0.55, roughness: 0.06,
+    clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 2.2
   });
-  const darkMat = new T.MeshStandardMaterial({ color: 0x0a0d14, roughness: 0.75, metalness: 0.2 });
-  const chromeMat = new T.MeshStandardMaterial({ color: 0xc8d2e0, roughness: 0.16, metalness: 1.0 });
-  const tyreMat = new T.MeshLambertMaterial({ color: 0x090a0e });
-  const headMat = new T.MeshBasicMaterial({ color: 0xfff4d2 });
-  const tailMat = new T.MeshBasicMaterial({ color: 0xff2a1f });
-  const tailOffMat = new T.MeshBasicMaterial({ color: 0x4a0d0a });
+  const darkMat = new T.MeshStandardMaterial({ color: 0x0a0d14, roughness: 0.7, metalness: 0.35 });
+  const trimMat = new T.MeshStandardMaterial({ color: 0x141922, roughness: 0.45, metalness: 0.6 });
+  const chromeMat = new T.MeshStandardMaterial({ color: 0xd6dfec, roughness: 0.12, metalness: 1.0, envMapIntensity: 1.6 });
+  const tyreMat = new T.MeshStandardMaterial({ color: 0x0b0c10, roughness: 0.95, metalness: 0.0 });
+  const rubberMat = new T.MeshStandardMaterial({ color: 0x15181f, roughness: 0.9, metalness: 0.0 });
+  const discMat = new T.MeshStandardMaterial({ color: 0x6d7583, roughness: 0.55, metalness: 0.85 });
+  const headLensMat = new T.MeshPhysicalMaterial({
+    color: 0xdfeaff, metalness: 0.1, roughness: 0.08,
+    clearcoat: 1, emissive: 0xfff2cf, emissiveIntensity: 0.55, envMapIntensity: 2.0
+  });
+  const tailLensMat = new T.MeshStandardMaterial({
+    color: 0x7a0b0b, roughness: 0.22, metalness: 0.4,
+    emissive: 0xff1a10, emissiveIntensity: 0.7
+  });
+  const tailOffMat = new T.MeshStandardMaterial({
+    color: 0x4a0d0a, roughness: 0.3, metalness: 0.4,
+    emissive: 0xff1a10, emissiveIntensity: 0.12
+  });
+  const tailMat = new T.MeshStandardMaterial({
+    color: 0xff2a1f, roughness: 0.25, metalness: 0.3,
+    emissive: 0xff2a1f, emissiveIntensity: 1.5
+  });
 
-  /* ---------- نسيج الجنط ---------- */
+  /* ============================================================
+     الجنوط
+     ============================================================ */
   const RIM_COLORS = { silver: '#c9d3e2', black: '#2a2f3a', gold: '#e8b33a', red: '#e03a3a', blue: '#3a8ae0' };
   const rimTexCache = {}, rimMatCache = {};
 
   function rimTexture(hex) {
     const c = document.createElement('canvas');
-    c.width = c.height = 64;
+    c.width = c.height = 128;
     const g = c.getContext('2d');
-    g.fillStyle = '#0b0d12'; g.fillRect(0, 0, 64, 64);
-    g.translate(32, 32);
+    g.fillStyle = '#080a0e'; g.fillRect(0, 0, 128, 128);
+    g.translate(64, 64);
+    /* حلقة الجنط */
+    g.strokeStyle = hex; g.lineWidth = 5;
+    g.beginPath(); g.arc(0, 0, 56, 0, Math.PI * 2); g.stroke();
+    /* ٥ أذرع */
     g.fillStyle = hex;
     for (let i = 0; i < 5; i++) {
-      g.rotate((Math.PI * 2) / 5);
+      g.save();
+      g.rotate((Math.PI * 2 / 5) * i);
       g.beginPath();
-      g.moveTo(-5, -7); g.lineTo(5, -7); g.lineTo(3.5, -26); g.lineTo(-3.5, -26);
+      g.moveTo(-7, -12); g.lineTo(7, -12); g.lineTo(4.5, -50); g.lineTo(-4.5, -50);
       g.closePath(); g.fill();
+      g.restore();
     }
-    g.beginPath(); g.arc(0, 0, 9, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.arc(0, 0, 4, 0, Math.PI * 2); g.fillStyle = '#0d1016'; g.fill();
+    g.beginPath(); g.arc(0, 0, 15, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#0a0d13';
+    g.beginPath(); g.arc(0, 0, 7, 0, Math.PI * 2); g.fill();
     const t = new T.CanvasTexture(c);
     t.colorSpace = T.SRGBColorSpace;
     t.anisotropy = 2;
     return t;
   }
+
   function rimMaterial(key) {
     const k = RIM_COLORS[key] ? key : 'silver';
     if (!rimMatCache[k]) {
       if (!rimTexCache[k]) rimTexCache[k] = rimTexture(RIM_COLORS[k]);
       rimMatCache[k] = new T.MeshStandardMaterial({
-        map: rimTexCache[k], roughness: 0.3, metalness: 0.9
+        map: rimTexCache[k], roughness: 0.28, metalness: 0.92, envMapIntensity: 1.5
       });
     }
     return rimMatCache[k];
   }
 
-  /* ---------- العجلة ---------- */
-  const tyreGeo = new T.CylinderGeometry(WHEEL_R, WHEEL_R, WHEEL_W, 16, 1);
+  /* ============================================================
+     العجلة: إطار + جدار جانبي + قرص فرامل + جنط
+     ============================================================ */
+  const tyreGeo = new T.CylinderGeometry(WHEEL_R, WHEEL_R, WHEEL_W, 24, 1);
   tyreGeo.rotateZ(Math.PI / 2);
-  const capGeo = new T.CircleGeometry(WHEEL_R * 0.86, 16);
+  const shoulderGeo = new T.CylinderGeometry(WHEEL_R * 0.985, WHEEL_R * 0.985, WHEEL_W + 0.012, 24, 1);
+  shoulderGeo.rotateZ(Math.PI / 2);
+  const capGeo = new T.CircleGeometry(WHEEL_R * 0.78, 24);
+  const lipGeo = new T.TorusGeometry(WHEEL_R * 0.78, 0.035, 6, 20);
+  const discGeo = new T.CircleGeometry(WHEEL_R * 0.62, 18);
+  const caliperGeo = new T.BoxGeometry(0.05, 0.13, 0.09);
 
-  function makeWheel(rimKey) {
+  function makeWheel(rimKey, detail) {
     const g = new T.Group();
     const tyre = new T.Mesh(tyreGeo, tyreMat);
     tyre.castShadow = true;
     g.add(tyre);
+    const sh = new T.Mesh(shoulderGeo, rubberMat);
+    g.add(sh);
+
     const rm = rimMaterial(rimKey);
     for (const s of [1, -1]) {
       const cap = new T.Mesh(capGeo, rm);
-      cap.position.x = s * (WHEEL_W / 2 + 0.004);
+      cap.position.x = s * (WHEEL_W / 2 + 0.006);
       cap.rotation.y = s * Math.PI / 2;
       g.add(cap);
+      const lip = new T.Mesh(lipGeo, chromeMat);
+      lip.position.x = s * (WHEEL_W / 2 + 0.004);
+      lip.rotation.y = Math.PI / 2;
+      g.add(lip);
+      if (detail) {
+        const disc = new T.Mesh(discGeo, discMat);
+        disc.position.x = s * (WHEEL_W / 2 - 0.02);
+        disc.rotation.y = s * Math.PI / 2;
+        g.add(disc);
+      }
+    }
+    if (detail) {
+      const cal = new T.Mesh(caliperGeo, chromeMat);
+      cal.position.set(-(WHEEL_W / 2 - 0.04), 0.1, -0.12);
+      g.add(cal);
     }
     return g;
   }
 
-  /* ---------- البروفايل الجانبي ---------- */
+  /* ============================================================
+     الجسم — بروفايل جانبي بحواف مدوّرة
+     ============================================================ */
   function bodyShape() {
     const s = new T.Shape();
     const pts = [
-      [-2.12, 0.24], [-2.10, 0.48], [-1.88, 0.58], [-1.10, 0.63],
-      [-0.50, 0.66], [0.40, 0.68], [1.20, 0.70], [1.75, 0.71],
-      [2.02, 0.67], [2.14, 0.58], [2.15, 0.44], [1.96, 0.16], [-1.96, 0.16]
+      [-2.13, 0.30], [-2.10, 0.44], [-2.02, 0.53], [-1.86, 0.58],
+      [-1.50, 0.60], [-1.05, 0.615], [-0.55, 0.635], [0.00, 0.65],
+      [0.55, 0.665], [1.05, 0.685], [1.45, 0.70], [1.74, 0.695],
+      [1.94, 0.655], [2.06, 0.575], [2.13, 0.47], [2.12, 0.33],
+      [2.02, 0.19], [1.80, 0.14], [-1.80, 0.14], [-2.00, 0.20]
     ];
     s.moveTo(pts[0][0], pts[0][1]);
     for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]);
@@ -890,14 +1020,14 @@ window.RR = window.RR || {};
     return s;
   }
 
-  /* تضييق الجسم ناحية القدّام/الخلف + تضييق السقف */
   function taper(geo, width) {
     const p = geo.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      const tz = Math.min(1, Math.abs(z) / 2.14);
-      let f = 1 - 0.26 * Math.pow(Math.max(0, (tz - 0.45) / 0.55), 1.8);
-      if (y > 0.92) f *= 0.95 - 0.05 * Math.min(1, (y - 0.92) / 0.3);
+      const tz = Math.min(1, Math.abs(z) / 2.13);
+      let f = 1 - 0.24 * Math.pow(Math.max(0, (tz - 0.42) / 0.58), 1.7);
+      /* الكتف: يضيق شوية فوق خط الإياقة */
+      if (y > 0.50) f *= 1 - 0.06 * Math.min(1, (y - 0.50) / 0.22);
       p.setX(i, x * f);
     }
     geo.attributes.position.needsUpdate = true;
@@ -907,148 +1037,204 @@ window.RR = window.RR || {};
 
   const bodyGeo = (function () {
     const g = new T.ExtrudeGeometry(bodyShape(), {
-      depth: W, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.09,
-      bevelSegments: 2, steps: 1, curveSegments: 2
+      depth: W, bevelEnabled: true, bevelThickness: 0.11, bevelSize: 0.11,
+      bevelSegments: 4, steps: 1, curveSegments: 4
     });
     g.rotateY(-Math.PI / 2);
     g.translate(W / 2, 0, 0);
     return taper(g, W);
   })();
 
+  /* الكابينة: زجاج أمامي مايل + سقف + نوافذ */
   const cabinGeo = (function () {
     const s = new T.Shape();
     const pts = [
-      [-0.46, 0.65], [-0.08, 1.07], [0.55, 1.09], [1.12, 0.71]
+      [-0.62, 0.63], [-0.16, 1.06], [0.42, 1.10], [1.06, 1.02], [1.34, 0.70]
     ];
     s.moveTo(pts[0][0], pts[0][1]);
     for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]);
     s.closePath();
     const g = new T.ExtrudeGeometry(s, {
-      depth: W - 0.34, bevelEnabled: true, bevelThickness: 0.03,
-      bevelSize: 0.03, bevelSegments: 1, steps: 1, curveSegments: 2
+      depth: W - 0.30, bevelEnabled: true, bevelThickness: 0.05,
+      bevelSize: 0.05, bevelSegments: 2, steps: 1, curveSegments: 3
     });
     g.rotateY(-Math.PI / 2);
-    g.translate((W - 0.34) / 2, 0, 0);
-    return taper(g, W - 0.34);
+    g.translate((W - 0.30) / 2, 0, 0);
+    return taper(g, W - 0.30);
   })();
 
-  /* ---------- أشكال صغيرة ---------- */
-  const headGeo = new T.BoxGeometry(0.40, 0.12, 0.09);
-  const tailGeo = new T.BoxGeometry(0.44, 0.11, 0.07);
-  const tailBarGeo = new T.BoxGeometry(1.30, 0.055, 0.05);
-  const grilleGeo = new T.BoxGeometry(0.98, 0.18, 0.07);
-  const mirrorGeo = new T.BoxGeometry(0.14, 0.09, 0.19);
-  const wingGeo = new T.BoxGeometry(1.60, 0.055, 0.40);
-  const wingLegGeo = new T.BoxGeometry(0.06, 0.24, 0.13);
-  const skirtGeo = new T.BoxGeometry(0.10, 0.14, 2.30);
-  const diffuserGeo = new T.BoxGeometry(1.36, 0.14, 0.20);
-  const exhaustGeo = new T.CylinderGeometry(0.065, 0.065, 0.16, 8);
+  /* رفارف العجل — أقواس فوق كل عجلة */
+  const archGeo = new T.TorusGeometry(0.445, 0.058, 6, 16, Math.PI * 1.04);
+  archGeo.rotateY(Math.PI / 2);
+  archGeo.rotateZ(-0.03);
+
+  /* ============================================================
+     أشكال صغيرة
+     ============================================================ */
+  const headGeo = new T.BoxGeometry(0.40, 0.13, 0.10);
+  const headLensGeo = new T.BoxGeometry(0.36, 0.10, 0.03);
+  const tailGeo = new T.BoxGeometry(0.42, 0.12, 0.08);
+  const tailBarGeo = new T.BoxGeometry(1.16, 0.05, 0.05);
+  const grilleGeo = new T.BoxGeometry(0.94, 0.17, 0.08);
+  const intakeGeo = new T.BoxGeometry(0.52, 0.11, 0.06);
+  const mirrorGeo = new T.BoxGeometry(0.13, 0.085, 0.20);
+  const wingGeo = new T.BoxGeometry(1.58, 0.05, 0.38);
+  const wingLegGeo = new T.BoxGeometry(0.055, 0.24, 0.12);
+  const skirtGeo = new T.BoxGeometry(0.09, 0.13, 2.20);
+  const diffuserGeo = new T.BoxGeometry(1.34, 0.13, 0.20);
+  const exhaustGeo = new T.CylinderGeometry(0.062, 0.062, 0.15, 10);
   exhaustGeo.rotateX(Math.PI / 2);
   const flameGeo = new T.ConeGeometry(0.10, 0.80, 8, 1, true);
   flameGeo.rotateX(-Math.PI / 2);
   flameGeo.translate(0, 0, 0.40);
 
-  const paintCache = {};
-  function paintMaterial(hex) {
+  /* ============================================================
+     الطلاء — clearcoat زي دهان معدني لامع
+     ============================================================ */
+  const paintCache = {}, paintLiteCache = {};
+
+  function paintMaterial(hex, lite) {
     const k = hex >>> 0;
-    if (!paintCache[k]) {
-      paintCache[k] = new T.MeshStandardMaterial({
-        color: k, roughness: 0.28, metalness: 0.62, emissive: k, emissiveIntensity: 0.05
-      });
+    const cache = lite ? paintLiteCache : paintCache;
+    if (!cache[k]) {
+      cache[k] = lite
+        ? new T.MeshStandardMaterial({
+            color: k, roughness: 0.34, metalness: 0.55, envMapIntensity: 1.1,
+            emissive: k, emissiveIntensity: 0.04
+          })
+        : new T.MeshPhysicalMaterial({
+            color: k, roughness: 0.30, metalness: 0.62,
+            clearcoat: 1.0, clearcoatRoughness: 0.06, envMapIntensity: 1.55,
+            emissive: k, emissiveIntensity: 0.03
+          });
     }
-    return paintCache[k];
+    return cache[k];
   }
 
-  /* ---------- بناء عربية ---------- */
+  /* ============================================================
+     بناء عربية
+     ============================================================ */
   function build(color, opts) {
     opts = opts || {};
     const detail = opts.detail !== false;
     const g = new T.Group();
-    const paint = paintMaterial(color);
+    const paint = paintMaterial(color, !detail);
 
+    /* الجسم */
     const body = new T.Mesh(bodyGeo, paint);
     body.castShadow = true;
     body.receiveShadow = true;
     g.add(body);
 
+    /* الكابينة الزجاجية */
     const cabin = new T.Mesh(cabinGeo, glassMat);
+    cabin.castShadow = true;
     g.add(cabin);
 
-    /* سقف بلون العربية + أعمدة */
-    const roof = new T.Mesh(new T.BoxGeometry(1.42, 0.06, 1.24), paint);
-    roof.position.set(0, 1.075, 0.24);
+    /* سقف بلون العربية */
+    const roof = new T.Mesh(new T.BoxGeometry(1.34, 0.055, 1.20), paint);
+    roof.position.set(0, 1.085, 0.18);
     roof.castShadow = true;
     g.add(roof);
+
+    /* أعمدة A و C */
     for (const sx of [-1, 1]) {
-      const pillar = new T.Mesh(new T.BoxGeometry(0.07, 0.44, 0.10), paint);
-      pillar.position.set(sx * 0.66, 0.88, 0.84);
-      pillar.rotation.x = 0.32;
-      g.add(pillar);
-      const cpost = new T.Mesh(new T.BoxGeometry(0.09, 0.40, 0.26), paint);
-      cpost.position.set(sx * 0.62, 0.92, 0.92);
-      cpost.rotation.x = 0.62;
-      g.add(cpost);
+      const a = new T.Mesh(new T.BoxGeometry(0.06, 0.50, 0.09), paint);
+      a.position.set(sx * 0.63, 0.86, -0.38);
+      a.rotation.x = 0.62;
+      g.add(a);
+      const c = new T.Mesh(new T.BoxGeometry(0.07, 0.44, 0.16), paint);
+      c.position.set(sx * 0.62, 0.90, 1.16);
+      c.rotation.x = -0.42;
+      g.add(c);
+      /* إطار زجاج جانبي */
+      const frame = new T.Mesh(new T.BoxGeometry(0.02, 0.05, 1.30), trimMat);
+      frame.position.set(sx * 0.655, 0.72, 0.30);
+      g.add(frame);
     }
 
-    /* شبكة أمامية + سبليتر */
-    const grille = new T.Mesh(grilleGeo, darkMat);
-    grille.position.set(0, 0.36, -2.12);
-    g.add(grille);
+    /* رفارف العجل (للعربية بتاعة اللاعب بس — الباقي بعيد ومش محتاجها) */
+    if (detail) for (const sx of [-1, 1]) {
+      for (const z of [-1.32, 1.36]) {
+        const a = new T.Mesh(archGeo, paint);
+        a.position.set(sx * (HALF_W - 0.075), WHEEL_R + 0.01, z);
+        a.rotation.z = sx > 0 ? Math.PI : 0;
+        a.castShadow = true;
+        g.add(a);
+        /* حشوة داخل الرفرف */
+        const inner = new T.Mesh(new T.BoxGeometry(0.09, 0.26, 0.62), darkMat);
+        inner.position.set(sx * (HALF_W - 0.12), 0.24, z);
+        g.add(inner);
+      }
+    }
 
-    const splitter = new T.Mesh(new T.BoxGeometry(1.52, 0.06, 0.26), darkMat);
-    splitter.position.set(0, 0.18, -1.94);
+    /* شبكة أمامية + فتحات */
+    const grille = new T.Mesh(grilleGeo, darkMat);
+    grille.position.set(0, 0.34, -2.09);
+    g.add(grille);
+    if (detail) for (const sx of [-1, 1]) {
+      const intake = new T.Mesh(intakeGeo, darkMat);
+      intake.position.set(sx * 0.60, 0.28, -2.05);
+      g.add(intake);
+    }
+    const splitter = new T.Mesh(new T.BoxGeometry(1.46, 0.05, 0.24), trimMat);
+    splitter.position.set(0, 0.16, -1.92);
     g.add(splitter);
 
-    /* جوانب سفلية (سكرت) */
-    for (const sx of [-1, 1]) {
-      const sk = new T.Mesh(skirtGeo, darkMat);
-      sk.position.set(sx * (HALF_W - 0.07), 0.20, 0.05);
+    /* جوانب سفلية */
+    if (detail) for (const sx of [-1, 1]) {
+      const sk = new T.Mesh(skirtGeo, trimMat);
+      sk.position.set(sx * (HALF_W - 0.06), 0.19, 0.05);
       g.add(sk);
     }
 
-    /* فوانيس قدّام */
+    /* فوانيس أمامية بعدسة */
     const heads = [];
     for (const sx of [-0.52, 0.52]) {
-      const h = new T.Mesh(headGeo, headMat);
-      h.position.set(sx, 0.50, -2.10);
-      h.rotation.x = -0.08;
-      g.add(h);
-      heads.push(h);
+      const housing = new T.Mesh(headGeo, darkMat);
+      housing.position.set(sx, 0.50, -2.06);
+      housing.rotation.x = -0.06;
+      g.add(housing);
+      const lens = new T.Mesh(headLensGeo, headLensMat);
+      lens.position.set(sx, 0.50, -2.11);
+      g.add(lens);
+      heads.push(lens);
     }
 
-    /* فوانيس خلف + شريط */
+    /* فوانيس خلفية + شريط */
     const tails = [];
-    for (const sx of [-0.60, 0.60]) {
+    for (const sx of [-0.58, 0.58]) {
       const t = new T.Mesh(tailGeo, tailOffMat);
-      t.position.set(sx, 0.58, 2.13);
+      t.position.set(sx, 0.60, 2.10);
       g.add(t);
       tails.push(t);
     }
     const tailBar = new T.Mesh(tailBarGeo, tailOffMat);
-    tailBar.position.set(0, 0.58, 2.14);
+    tailBar.position.set(0, 0.60, 2.12);
     g.add(tailBar);
     tails.push(tailBar);
 
-    /* ديفيوزر + شكمان */
-    const diff = new T.Mesh(diffuserGeo, darkMat);
-    diff.position.set(0, 0.22, 2.05);
+    /* ديفيوزر */
+    const diff = new T.Mesh(diffuserGeo, trimMat);
+    diff.position.set(0, 0.21, 2.03);
     g.add(diff);
+
     if (detail) {
-      for (const sx of [-0.36, 0.36]) {
+      for (const sx of [-0.34, 0.34]) {
         const ex = new T.Mesh(exhaustGeo, chromeMat);
-        ex.position.set(sx, 0.24, 2.14);
+        ex.position.set(sx, 0.23, 2.11);
         g.add(ex);
       }
-      for (const sx of [-0.86, 0.86]) {
-        const m = new T.Mesh(mirrorGeo, darkMat);
-        m.position.set(sx * 0.99, 0.80, -0.24);
+      for (const sx of [-0.84, 0.84]) {
+        const m = new T.Mesh(mirrorGeo, paint);
+        m.position.set(sx * 0.99, 0.80, -0.30);
         g.add(m);
+        const stem = new T.Mesh(new T.BoxGeometry(0.05, 0.03, 0.10), darkMat);
+        stem.position.set(sx * 0.93, 0.78, -0.30);
+        g.add(stem);
       }
-      const scoop = new T.Mesh(new T.BoxGeometry(0.46, 0.045, 0.30), darkMat);
-      scoop.position.set(0, 1.10, 0.42);
-      g.add(scoop);
-      const plate = new T.Mesh(new T.BoxGeometry(0.40, 0.13, 0.03), chromeMat);
-      plate.position.set(0, 0.40, 2.16);
+      const plate = new T.Mesh(new T.BoxGeometry(0.38, 0.12, 0.03), chromeMat);
+      plate.position.set(0, 0.40, 2.13);
       g.add(plate);
     }
 
@@ -1056,11 +1242,11 @@ window.RR = window.RR || {};
     const rimKey = opts.rim || 'silver';
     const wheels = [];
     const wpos = [
-      [-HALF_W + 0.06, -1.32, true], [HALF_W - 0.06, -1.32, true],
-      [-HALF_W + 0.06, 1.36, false], [HALF_W - 0.06, 1.36, false]
+      [-HALF_W + 0.02, -1.32, true], [HALF_W - 0.02, -1.32, true],
+      [-HALF_W + 0.02, 1.36, false], [HALF_W - 0.02, 1.36, false]
     ];
     for (const p of wpos) {
-      const w = makeWheel(rimKey);
+      const w = makeWheel(rimKey, detail);
       w.position.set(p[0], WHEEL_R, p[1]);
       w.userData.front = p[2];
       g.add(w);
@@ -1073,12 +1259,12 @@ window.RR = window.RR || {};
     wing.position.y = 0.26;
     wing.castShadow = true;
     spoiler.add(wing);
-    for (const sx of [-0.58, 0.58]) {
-      const leg = new T.Mesh(wingLegGeo, darkMat);
+    for (const sx of [-0.56, 0.56]) {
+      const leg = new T.Mesh(wingLegGeo, trimMat);
       leg.position.set(sx, 0.12, 0.0);
       spoiler.add(leg);
     }
-    spoiler.position.set(0, 0.74, 1.86);
+    spoiler.position.set(0, 0.74, 1.84);
     spoiler.visible = !!opts.spoiler;
     g.add(spoiler);
 
@@ -1088,12 +1274,28 @@ window.RR = window.RR || {};
       color: 0x6fdcff, transparent: true, opacity: 0.8,
       depthWrite: false, side: T.DoubleSide
     });
-    for (const sx of [-0.36, 0.36]) {
+    for (const sx of [-0.34, 0.34]) {
       const f = new T.Mesh(flameGeo, flameMat);
-      f.position.set(sx, 0.24, 2.18);
+      f.position.set(sx, 0.23, 2.15);
       f.visible = false;
       g.add(f);
       flames.push(f);
+    }
+
+    /* هالة الفوانيس (بتظهر بالليل) */
+    const glows = [];
+    if (detail) {
+      const gm = new T.SpriteMaterial({
+        map: glowTexture(), color: 0xfff0cc, transparent: true,
+        opacity: 0, depthWrite: false, blending: T.AdditiveBlending
+      });
+      for (const sx of [-0.52, 0.52]) {
+        const sp = new T.Sprite(gm.clone());
+        sp.position.set(sx, 0.50, -2.16);
+        sp.scale.set(1.5, 1.5, 1);
+        g.add(sp);
+        glows.push(sp);
+      }
     }
 
     /* إضاءة أرضية */
@@ -1115,6 +1317,7 @@ window.RR = window.RR || {};
     g.userData.spoiler = spoiler;
     g.userData.flames = flames;
     g.userData.glow = glow;
+    g.userData.headGlow = glows;
     g.userData.body = body;
     g.userData.tailOn = false;
     return g;
@@ -1128,8 +1331,8 @@ window.RR = window.RR || {};
     c.width = c.height = 64;
     const g = c.getContext('2d');
     const grd = g.createRadialGradient(32, 32, 2, 32, 32, 32);
-    grd.addColorStop(0, 'rgba(255,255,255,.9)');
-    grd.addColorStop(0.45, 'rgba(255,255,255,.28)');
+    grd.addColorStop(0, 'rgba(255,255,255,.95)');
+    grd.addColorStop(0.4, 'rgba(255,255,255,.30)');
     grd.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
     glowTex = new T.CanvasTexture(c);
@@ -1139,7 +1342,10 @@ window.RR = window.RR || {};
   /* ---------- تطبيق شكل العربية ---------- */
   function applyLook(car, look) {
     if (!look) return;
-    if (typeof look.paint === 'number') car.userData.paint.color.setHex(look.paint);
+    if (typeof look.paint === 'number') {
+      car.userData.paint.color.setHex(look.paint);
+      if (car.userData.paint.emissive) car.userData.paint.emissive.setHex(look.paint);
+    }
     if (look.rim) {
       const rm = rimMaterial(look.rim);
       car.traverse(function (o) {
@@ -1177,6 +1383,11 @@ window.RR = window.RR || {};
         for (let i = 0; i < tails.length; i++) tails[i].material = on ? tailMat : tailOffMat;
       }
     }
+    const glows = car.userData.headGlow;
+    if (glows && glows.length) {
+      const lit = opts.lights != null ? opts.lights : 0;
+      for (let i = 0; i < glows.length; i++) glows[i].material.opacity = lit;
+    }
     const flames = car.userData.flames;
     if (flames) {
       for (let i = 0; i < flames.length; i++) {
@@ -1200,7 +1411,8 @@ window.RR = window.RR || {};
     RIM_COLORS: RIM_COLORS,
     HALF_W: HALF_W,
     HALF_L: HALF_L,
-    WHEEL_R: WHEEL_R
+    WHEEL_R: WHEEL_R,
+    WIDTH: W
   };
 })(window.RR);
 
@@ -1889,6 +2101,7 @@ window.RR = window.RR || {};
     score: $('score'), best: $('best'), coins: $('coins'),
     stageLbl: $('stageLbl'), targetLbl: $('targetLbl'), shieldLbl: $('shieldLbl'),
     speedLbl: $('speedLbl'), progFill: $('progFill'),
+    raceChip: $('raceChip'), raceLbl: $('raceLbl'), raceGap: $('raceGap'),
     flash: $('flash'), toast: $('toast'),
     start: $('startScreen'), garage: $('garageScreen'), pause: $('pauseScreen'),
     over: $('overScreen'), stage: $('stageScreen'), win: $('winScreen'), boot: $('bootErr'),
@@ -1932,6 +2145,18 @@ window.RR = window.RR || {};
     el.speedLbl.textContent = d.speed;
     el.progFill.style.width = Math.max(0, Math.min(100, d.progress)) + '%';
 
+    /* مؤشر السباق ضد الخصم */
+    if (el.raceChip) {
+      if (d.race) {
+        el.raceChip.classList.remove('hidden');
+        el.raceChip.classList.toggle('second', d.race.pos !== 1);
+        el.raceLbl.textContent = d.race.pos + '/2';
+        el.raceGap.textContent = d.race.gap + 'م';
+      } else {
+        el.raceChip.classList.add('hidden');
+      }
+    }
+
     /* نبضة صغيرة على الرقم لما النقاط تزيد */
     if (d.score > lastScore && lastScore >= 0 && !el.score.classList.contains('bump')) {
       el.score.classList.add('bump');
@@ -1969,6 +2194,23 @@ window.RR = window.RR || {};
       btns[i].classList.toggle('on', btns[i].getAttribute('data-diff') === d.difficulty);
     }
     el.diffHint.textContent = d.diffHint;
+
+    /* التحديات */
+    const cl = document.getElementById('challengeList');
+    if (cl && d.challenges) {
+      const done = d.challenges.filter(function (c) { return c.done; }).length;
+      let html = '<div class="ch-head"><span>التحديات</span><b>' + done + '/' + d.challenges.length + '</b></div><div class="ch-grid">';
+      for (let i = 0; i < d.challenges.length; i++) {
+        const c = d.challenges[i];
+        const pct = Math.max(0, Math.min(100, Math.round((c.value / c.goal) * 100)));
+        html += '<div class="ch' + (c.done ? ' done' : '') + '">' +
+          '<span class="ch-name">' + c.name + '</span>' +
+          '<span class="ch-val">' + (c.done ? '✓' : c.value + '/' + c.goal) + '</span>' +
+          '<span class="ch-bar"><i style="width:' + pct + '%"></i></span></div>';
+      }
+      html += '</div>';
+      cl.innerHTML = html;
+    }
   }
 
   /* ---------- الجاراج ---------- */
@@ -1998,19 +2240,34 @@ window.RR = window.RR || {};
         const price = maxed ? 0 : u.cost[lvl];
         const afford = d.coins >= price;
         if (!maxed && price < nearest) nearest = price;
+        const parts = u.parts || [];
+        const cur = parts[lvl] || { f: u.name, s: u.name };
+        const nextPart = maxed ? null : (parts[lvl + 1] || { f: u.name, s: u.name });
+        let ladder = '';
+        for (let k = 0; k < parts.length; k++) {
+          const st = k < lvl ? ' owned' : (k === lvl ? ' now' : (k === lvl + 1 && !maxed ? ' next' : ' locked'));
+          ladder += '<span class="step' + st + '">' + parts[k].s + '</span>';
+        }
+        let statVal;
+        if (u.key === 'nitro') statVal = lvl > 0 ? 'متاح' : 'مقفول';
+        else if (u.per === 0) statVal = lvl > 0 ? 'محسّن' : 'ستوك';
+        else statVal = (u.per * lvl).toFixed(u.per % 1 ? 1 : 0) + u.unit;
         html +=
-          '<div class="up">' +
-            '<div class="ico">' + u.icon + '</div>' +
-            '<div class="info">' +
-              '<div class="name"><span>' + u.name + '</span>' +
-                '<span class="lvl">' + (maxed ? 'أقصى مستوى' : 'مستوى ' + lvl + '/' + u.max) + '</span></div>' +
-              '<div class="desc">' + u.desc + '</div>' +
-              '<div class="dots">' + dots(lvl, u.max) + '</div>' +
+          '<div class="up part">' +
+            '<div class="up-head">' +
+              '<div class="ico">' + u.icon + '</div>' +
+              '<div class="info">' +
+                '<div class="name"><span>' + u.name + '</span>' +
+                  '<span class="lvl">' + cur.f + '</span></div>' +
+                '<div class="statline">' + u.statName + ' <b>' + statVal + '</b></div>' +
+              '</div>' +
+              '<button class="buy' + (maxed ? ' max' : '') + '" data-buy="' + u.key + '" type="button"' +
+                ' aria-label="' + (maxed ? u.name + ' — خلصت كل القطع' : 'اشتري ' + nextPart.f + ' بـ ' + price + ' عملة') + '"' +
+                (maxed || !afford ? ' disabled' : '') + '>' +
+                (maxed ? '✔' : '<span class="coin-dot"></span>' + price) + '</button>' +
             '</div>' +
-            '<button class="buy' + (maxed ? ' max' : '') + '" data-buy="' + u.key + '" type="button"' +
-              ' aria-label="' + (maxed ? u.name + ' — أقصى مستوى' : 'اشتري ' + u.name + ' بـ ' + price + ' عملة') + '"' +
-              (maxed || !afford ? ' disabled' : '') + '>' +
-              (maxed ? '✔' : '<span class="coin-dot"></span>' + price) + '</button>' +
+            '<div class="ladder">' + ladder + '</div>' +
+            '<div class="buytxt">' + (maxed ? 'كل القطع اتجابت — أقصى حاجة' : 'القطعة الجاية: <b>' + nextPart.f + '</b>') + '</div>' +
           '</div>';
       });
       if (nearest !== Infinity && d.coins < nearest) {
@@ -2167,14 +2424,24 @@ window.RR = window.RR || {};
 
   const PERF = [
     { key: 'engine', name: 'المحرك', icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 15h3l2-3h6l2 3h3"/><path d="M9 8h6"/><circle cx="12" cy="17" r="2.4"/></svg>', max: 4, cost: [10, 20, 34, 52],
-      desc: 'سرعة قصوى أعلى = نقاط أسرع.' },
+      statName: 'سرعة قصوى', per: 5.5, unit: '%',
+      parts: [{ f: 'محرك ستوك', s: 'ستوك' }, { f: 'محرك معدّل', s: 'معدّل' }, { f: 'شاحن توربو', s: 'توربو' }, { f: 'محرك سباق', s: 'سباق' }, { f: 'محرك رالي', s: 'رالي' }],
+      desc: 'كل قطعة بتزود السرعة القصوى والنقاط.' },
     { key: 'accel', name: 'التسارع', icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 5 14h6l-1 8 8-12h-6l1-8z"/></svg>', max: 4, cost: [8, 16, 28, 44],
-      desc: 'العربية بترجع لسرعتها بسرعة بعد أي خبطة.' },
+      statName: 'رجوع السرعة', per: 1.1, unit: '',
+      parts: [{ f: 'تسارع ستوك', s: 'ستوك' }, { f: 'تروس أقصر', s: 'تروس' }, { f: 'بخّاخ مزدوج', s: 'بخّاخ' }, { f: 'نيترو صغير', s: 'نيترو' }, { f: 'تسارع سباق', s: 'سباق' }],
+      desc: 'العربية بترجع لسرعتها أسرع بعد أي خبطة.' },
     { key: 'handling', name: 'التحكم', icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h18"/><path d="m7 8-4 4 4 4"/><path d="m17 8 4 4-4 4"/></svg>', max: 4, cost: [8, 16, 28, 44],
+      statName: 'سرعة التنقّل', per: 3.2, unit: '',
+      parts: [{ f: 'إطارات ستوك', s: 'ستوك' }, { f: 'إطارات رياضية', s: 'رياضي' }, { f: 'عفش معدّل', s: 'عفش' }, { f: 'إطارات سليك', s: 'سليك' }, { f: 'تعليق سباق', s: 'سباق' }],
       desc: 'تنقّل أسرع وأدق بين المسارات.' },
     { key: 'shield', name: 'الدرع', icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3z"/></svg>', max: 3, cost: [12, 26, 44],
+      statName: 'خبطات محتملة', per: 1, unit: '',
+      parts: [{ f: 'بدون تدعيم', s: 'بدون' }, { f: 'هيكل مقوّى', s: 'مقوّى' }, { f: 'دروع جانبية', s: 'دروع' }, { f: 'هيكل مصفّح', s: 'مصفّح' }],
       desc: 'بيحمل لك خبطة في كل مرحلة.' },
     { key: 'nitro', name: 'النيترو', icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22c3 0 5-2.4 5-5.4 0-3.6-5-11.6-5-11.6S7 13 7 16.6C7 19.6 9 22 12 22z"/></svg>', max: 3, cost: [15, 30, 50],
+      statName: 'دفعة سرعة', per: 0, unit: '',
+      parts: [{ f: 'بدون نيترو', s: 'بدون' }, { f: 'بخّاخ صغير', s: 'صغير' }, { f: 'بخّاخ مزدوج', s: 'مزدوج' }, { f: 'نيترو سباق', s: 'سباق' }],
       desc: 'دفعة سرعة عند الخطر (زرار النيترو).' }
   ];
 
@@ -2206,6 +2473,14 @@ window.RR = window.RR || {};
 
   const MULT = [1, 1.15, 1.3, 1.5, 1.75];
 
+  /* مكافأة المرحلة: بتكبر مع المرحلة وبتزيد مع الصعوبة (أسعار التطوير من ٨ لـ ٥٢) */
+  const REWARD_MUL = { easy: 0.85, normal: 1.0, hard: 1.3 };
+  const REWARD_NAME = { easy: 'سهل', normal: 'متوسط', hard: 'صعب' };
+  function stageReward(i) {
+    const base = 14 + i * 5;
+    return Math.round(base * (REWARD_MUL[save.difficulty] || 1));
+  }
+
   /* ============================================================
      ٣) الحالة المحفوظة
      ============================================================ */
@@ -2213,7 +2488,8 @@ window.RR = window.RR || {};
     return {
       best: 0, coins: 0, stage: 1, difficulty: 'normal',
       levels: { engine: 0, accel: 0, handling: 0, shield: 0, nitro: 0 },
-      look: { paint: 0xe23b3b, rim: 'silver', spoiler: true, nitro: false, underglow: false }
+      look: { paint: 0xe23b3b, rim: 'silver', spoiler: true, nitro: false, underglow: false },
+      ch: {}
     };
   }
 
@@ -2231,6 +2507,11 @@ window.RR = window.RR || {};
         PERF.forEach(function (u) {
           s.levels[u.key] = Math.max(0, Math.min(u.max, Number(o.levels[u.key]) || 0));
         });
+      }
+      if (o.ch && typeof o.ch === 'object') {
+        for (const ck in o.ch) {
+          if (Object.prototype.hasOwnProperty.call(o.ch, ck)) s.ch[ck] = Math.max(0, Number(o.ch[ck]) || 0);
+        }
       }
       if (o.look) {
         if (typeof o.look.paint === 'number') s.look.paint = o.look.paint;
@@ -2544,6 +2825,139 @@ window.RR = window.RR || {};
   const PLAYER_HL = RR.car.HALF_L - 0.12;
   const STEP = 1 / 60;               // خطوة الفيزيك الثابتة
 
+  /* ============================================================
+     ٧.١) الخصم (بوت) + التحديات
+     ============================================================ */
+  const BOT_PACE = { easy: 0.9, normal: 0.975, hard: 1.025 };
+  const bot = {
+    mesh: null, lane: 1, x: 0, z: -2, dist: 0, playerDist: 0, lead: 0,
+    pace: 0.975, changeT: 2, active: false, wins: 0, races: 0
+  };
+  (function buildBot() {
+    const m = RR.car.build(0x2f7ff0, { detail: true, spoiler: true });
+    RR.car.applyLook(m, { paint: 0x2f7ff0, rim: 'black', spoiler: true, nitro: true, underglow: true });
+    m.visible = false;
+    scene.add(m);
+    bot.mesh = m;
+  })();
+
+  function botLaneBlocked(l, z) {
+    for (let i = 0; i < carPool.length; i++) {
+      const o = carPool[i];
+      if (o.active && o.lane === l && o.z > z - 26 && o.z < z + 9) return true;
+    }
+    for (let i = 0; i < barrierPool.length; i++) {
+      const o = barrierPool[i];
+      if (o.active && o.lane === l && o.z > z - 26 && o.z < z + 9) return true;
+    }
+    return false;
+  }
+
+  function botPickLane() {
+    const order = [0, 1, 2].filter(function (l) { return l !== bot.lane; });
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = order[i]; order[i] = order[j]; order[j] = t;
+    }
+    for (let i = 0; i < order.length; i++) {
+      if (!botLaneBlocked(order[i], bot.z)) { bot.lane = order[i]; return; }
+    }
+    bot.lane = order[0];
+  }
+
+  function resetBot() {
+    bot.lane = lane === 1 ? 0 : 1;
+    bot.x = LANES[bot.lane];
+    bot.z = -2;
+    bot.dist = 0; bot.playerDist = 0; bot.lead = 0;
+    bot.pace = BOT_PACE[save.difficulty] || 0.975;
+    bot.changeT = 1.6 + Math.random();
+    bot.active = true;
+    bot.mesh.visible = true;
+    bot.mesh.position.set(bot.x, 0, bot.z);
+    bot.mesh.rotation.set(0, 0, 0);
+  }
+
+  function botStep(dt) {
+    if (!bot.active) return;
+    const base = cfg.speed * diff.speed * speedMul();
+    bot.playerDist += speed * dt;
+    /* مطاردة ناعمة: يسرّع لو متأخر ويخفّف لو متقدم — السباق يفضل قريب */
+    const behind = bot.dist - bot.playerDist;
+    const rubber = clamp(-behind / 420, -0.055, 0.055);
+    const botSpeed = Math.max(6, base * (bot.pace + rubber));
+    bot.dist += botSpeed * dt;
+    bot.lead = bot.playerDist - bot.dist;
+
+    const wantZ = clamp(-(bot.dist - bot.playerDist) * 0.6, -58, 5.5);
+    bot.z += (wantZ - bot.z) * Math.min(1, dt * 6);
+    bot.changeT -= dt;
+    if (bot.changeT <= 0) { bot.changeT = 1.8 + Math.random() * 1.8; botPickLane(); }
+    bot.x += (LANES[bot.lane] - bot.x) * Math.min(1, dt * 3.4);
+    bot.mesh.position.set(bot.x, 0, bot.z);
+    RR.car.animate(bot.mesh, dt, botSpeed, { brake: false });
+  }
+
+  function raceResult() {
+    bot.races++;
+    const win = bot.lead >= 0;
+    if (win) bot.wins++;
+    return win;
+  }
+
+  /* ---------- التحديات ---------- */
+  const CHALLENGES = [
+    { key: 'coins20', name: 'اجمع 20 عملة في جولة', goal: 20, unit: 'عملة' },
+    { key: 'stage3', name: 'وصّل المرحلة 3', goal: 3, unit: 'مرحلة' },
+    { key: 'clean1', name: 'خلّص مرحلة من غير خبطة', goal: 1, unit: '' },
+    { key: 'beatbot', name: 'اكسب سباق ضد الخصم', goal: 1, unit: '' },
+    { key: 'total500', name: 'اجمع 500 نقطة في جولة', goal: 500, unit: 'نقطة' }
+  ];
+  let hitsStage = 0;
+
+  function chVal(k) { return (save.ch && save.ch[k]) || 0; }
+  function chOf(k) { return CHALLENGES.filter(function (c) { return c.key === k; })[0]; }
+
+  function chBump(k, v) {
+    const c = chOf(k);
+    if (!c) return false;
+    if (!save.ch) save.ch = {};
+    const next = Math.min(c.goal, Math.max(chVal(k), v));
+    if (next > chVal(k)) {
+      const wasDone = chVal(k) >= c.goal;
+      save.ch[k] = next;
+      saveDirty = true;
+      return !wasDone && next >= c.goal;
+    }
+    return false;
+  }
+
+  function checkChallenges(opts) {
+    opts = opts || {};
+    const done = [];
+    if (chBump('coins20', coinsRun)) done.push('coins20');
+    if (chBump('stage3', opts.stage || stageIdx + 1)) done.push('stage3');
+    if (opts.clean && chBump('clean1', 1)) done.push('clean1');
+    if (opts.raceWin && chBump('beatbot', 1)) done.push('beatbot');
+    if (chBump('total500', opts.total || totalScore())) done.push('total500');
+    if (done.length) {
+      saveNow();
+      for (let i = 0; i < done.length; i++) {
+        const c = chOf(done[i]);
+        RR.ui.toast('✅ تحدي خلص: ' + c.name, 2200);
+        Sound.buy();
+      }
+    }
+    return done;
+  }
+
+  function challengeData() {
+    return CHALLENGES.map(function (c) {
+      const v = chVal(c.key);
+      return { key: c.key, name: c.name, goal: c.goal, value: Math.min(v, c.goal), done: v >= c.goal, unit: c.unit };
+    });
+  }
+
   let state = 'ready';               // ready | playing | paused | over | stageclear | garage | win
   let stageIdx = save.stage - 1;
   let cfg = STAGES[stageIdx];
@@ -2588,7 +3002,8 @@ window.RR = window.RR || {};
     RR.ui.setHud({
       score: stageScore(), best: save.best, coins: save.coins,
       stage: stageIdx + 1, stages: STAGES.length, target: cfg.target,
-      shield: shieldLeft, speed: Math.round(speed * 3.6), progress: (stageScore() / cfg.target) * 100
+      shield: shieldLeft, speed: Math.round(speed * 3.6), progress: (stageScore() / cfg.target) * 100,
+      race: bot.active ? { pos: bot.lead >= 0 ? 1 : 2, gap: Math.round(Math.abs(bot.lead)) } : null
     });
   }
 
@@ -2602,7 +3017,8 @@ window.RR = window.RR || {};
     lane = 1; lanePos = 0; laneVel = 0; steerVis = 0;
     player.position.set(0, 0, 0);
     player.rotation.set(0, 0, 0);
-    scoreF = 0; coinsRun = 0;
+    scoreF = 0; coinsRun = 0; hitsStage = 0;
+    resetBot();
     shieldLeft = save.levels.shield;
     invuln = 0;
     boost = 0; boostCool = 0;
@@ -2664,6 +3080,9 @@ window.RR = window.RR || {};
     document.getElementById('overSub').innerHTML =
       'إجمالي الجولة: <b>' + totalScore() + '</b> · أعلى نتيجة: <b>' + save.best + '</b>';
     document.getElementById('newBest').classList.toggle('hidden', !isBest);
+    bot.active = false;
+    bot.mesh.visible = false;
+    checkChallenges({ stage: stageIdx + 1, total: totalScore() });
     RR.ui.show('over');
     pushHud();
   }
@@ -2673,7 +3092,7 @@ window.RR = window.RR || {};
     Sound.engineOff();
     RR.ui.hudVisible(false);
     Sound.stageWin();
-    const bonus = 10 + stageIdx * 3;
+    const bonus = stageReward(stageIdx);
     save.coins += bonus;
     const last = stageIdx >= STAGES.length - 1;
     if (!last) save.stage = Math.max(save.stage, stageIdx + 2);
@@ -2682,9 +3101,21 @@ window.RR = window.RR || {};
     document.getElementById('stageName').textContent = cfg.name;
     document.getElementById('stgScore').textContent = stageScore();
     document.getElementById('stgCoins').textContent = coinsRun;
-    document.getElementById('stageBonus').textContent = '+' + bonus + ' عملة';
+    document.getElementById('stageBonus').textContent = '+' + bonus + ' (' + REWARD_NAME[save.difficulty] + ')';
+    document.getElementById('stageBonus').title = 'مكافأة المرحلة على مستوى ' + REWARD_NAME[save.difficulty];
     document.getElementById('stageKicker').textContent = last ? 'FINAL STAGE CLEAR' : 'STAGE CLEAR';
     document.getElementById('toShopBtn').textContent = last ? '★ شوف النهاية' : '⚙ الجاراج وكمّل';
+    const raceWin = raceResult();
+    const raceEl = document.getElementById('stageRace');
+    if (raceEl) {
+      raceEl.textContent = raceWin
+        ? '🏁 فزت بالسباق — فرق ' + Math.round(Math.abs(bot.lead)) + 'م'
+        : '🏁 الخصم سبقك بـ ' + Math.round(Math.abs(bot.lead)) + 'م';
+      raceEl.className = 'race-line ' + (raceWin ? 'win' : 'lose');
+    }
+    bot.active = false;
+    bot.mesh.visible = false;
+    checkChallenges({ stage: stageIdx + 1, clean: hitsStage === 0, raceWin: raceWin, total: totalScore() });
     RR.ui.show('stage');
     pushHud();
   }
@@ -2699,6 +3130,8 @@ window.RR = window.RR || {};
     document.getElementById('winScore').textContent = totalScore();
     document.getElementById('winCoins').textContent = save.coins;
     document.getElementById('winBest').textContent = save.best;
+    const wn = document.getElementById('winNote');
+    if (wn) wn.textContent = 'مكافآت المراحل على مستوى ' + REWARD_NAME[save.difficulty] + ' (×' + (REWARD_MUL[save.difficulty] || 1) + ')';
     RR.ui.show('win');
     pushHud();
   }
@@ -2907,6 +3340,7 @@ window.RR = window.RR || {};
             Math.abs(o.z) < o.halfL + PLAYER_HL &&
             Math.abs(o.mesh.position.x - lanePos) < o.halfW + PLAYER_HW) {
           if (shieldLeft > 0) {
+            hitsStage++;
             shieldLeft--;
             invuln = 1.1;
             shake = 0.35;
@@ -2917,6 +3351,7 @@ window.RR = window.RR || {};
             pushHud();
             continue;
           }
+          hitsStage++;
           endGame();
           return;
         }
@@ -2929,6 +3364,8 @@ window.RR = window.RR || {};
         }
       }
     }
+
+    botStep(dt);
 
     /* العملات */
     for (let i = 0; i < coinPool.length; i++) {
@@ -3114,7 +3551,8 @@ window.RR = window.RR || {};
     return {
       best: save.best, coins: save.coins, stage: save.stage,
       stages: STAGES.length, difficulty: save.difficulty,
-      diffHint: DIFFS[save.difficulty].hint
+      diffHint: DIFFS[save.difficulty].hint,
+      challenges: challengeData()
     };
   }
 
@@ -3207,6 +3645,11 @@ window.RR = window.RR || {};
     get px() { return +lanePos.toFixed(3); },
     get levels() { return JSON.parse(JSON.stringify(save.levels)); },
     get look() { return JSON.parse(JSON.stringify(save.look)); },
+    get race() { return { active: bot.active, lead: +bot.lead.toFixed(1), pos: bot.lead >= 0 ? 1 : 2, z: +bot.z.toFixed(1), lane: bot.lane, pace: bot.pace }; },
+    get challenges() { return challengeData(); },
+    setBotPace: function (p) { bot.pace = Number(p) || 0.975; },
+    resetChallenges: function () { save.ch = {}; saveDirty = true; saveNow(); },
+    botWin: function () { return bot.wins; },
     get activeObs() { return carPool.concat(barrierPool).filter(function (o) { return o.active; }).length; },
     start: startGame,
     pause: pauseGame,
@@ -3233,6 +3676,721 @@ window.RR = window.RR || {};
   };
 
   window.__booted = true;
+})(window.RR);
+
+</script>
+<script>
+/* ---- fx.js ---- */
+/* ============================================================
+   fx.js — طبقة الرسم والمؤثرات البصرية
+   بتشتغل بعد game.js وبتلفّ renderer.render، فبتضيف سما وضباب متطابقين،
+   أنوار وبلوم (post-processing)، ومؤثرات سرعة/نيترو/دخان كاوتش.
+   مفيش أي لوجيك لعب هنا: كل اللي بيحصل قراءة من window.__game والرسم بس.
+   ============================================================ */
+window.RR = window.RR || {};
+(function (RR) {
+  'use strict';
+  const T = THREE;
+  const G = RR.game;
+  const game = window.__game;
+  if (!G || !G.renderer || !game) return;
+
+  const scene = G.scene, camera = G.camera, renderer = G.renderer, player = G.player, world = G.world;
+  const clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+  const secs = function () { return performance.now() / 1000; };
+  const isTouch = (navigator.maxTouchPoints || 0) > 0;
+
+  /* ============================================================
+     ١) الجودة — بتبدأ كاملة وتنزل لو الفريم بطيء
+     ============================================================ */
+  const q = { tier: 2, bloom: true, frameMs: 16.7, since: secs(), lock: false, drops: 0, pose: null, trace: null };
+
+  if (renderer.getPixelRatio() > (isTouch ? 1.75 : 2)) {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouch ? 1.75 : 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  }
+
+  /* ============================================================
+     ٢) أدوات صغيرة: تكستشرات و quad للشاشة الكاملة
+     ============================================================ */
+  function canvasTex(size, draw) {
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const ctx = c.getContext('2d');
+    draw(ctx, size);
+    const t = new T.CanvasTexture(c);
+    t.colorSpace = T.SRGBColorSpace;
+    return t;
+  }
+
+  const softTex = canvasTex(64, function (ctx, s) {
+    const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.4, 'rgba(255,255,255,.5)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, s, s);
+  });
+
+  const glowTex = canvasTex(128, function (ctx, s) {
+    const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    g.addColorStop(0, 'rgba(255,255,255,.95)');
+    g.addColorStop(0.25, 'rgba(255,255,255,.45)');
+    g.addColorStop(0.6, 'rgba(255,255,255,.10)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, s, s);
+  });
+
+  const quadScene = new T.Scene();
+  const quadCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const quadGeo = new T.PlaneGeometry(2, 2);
+  const quadMesh = new T.Mesh(quadGeo, new T.MeshBasicMaterial());
+  quadMesh.frustumCulled = false;
+  quadScene.add(quadMesh);
+
+  const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+
+  /* ============================================================
+     ٣) البلوم (bright pass + blur + دمج) — مفيش أي ملفات خارجية
+     ============================================================ */
+  const brightMat = new T.ShaderMaterial({
+    uniforms: { tDiffuse: { value: null }, thr: { value: 0.80 }, knee: { value: 0.22 } },
+    vertexShader: VS,
+    fragmentShader: [
+      'uniform sampler2D tDiffuse; uniform float thr; uniform float knee; varying vec2 vUv;',
+      'void main(){',
+      '  vec3 c = texture2D(tDiffuse, vUv).rgb;',
+      '  float l = max(c.r, max(c.g, c.b));',
+      '  float w = smoothstep(thr, thr + knee, l);',
+      '  gl_FragColor = vec4(c * w, 1.0);',
+      '}'
+    ].join('\n'),
+    depthTest: false, depthWrite: false
+  });
+
+  const blurMat = new T.ShaderMaterial({
+    uniforms: { tDiffuse: { value: null }, dir: { value: new T.Vector2(1 / 512, 0) } },
+    vertexShader: VS,
+    fragmentShader: [
+      'uniform sampler2D tDiffuse; uniform vec2 dir; varying vec2 vUv;',
+      'void main(){',
+      '  vec3 s = texture2D(tDiffuse, vUv).rgb * 0.2270270;',
+      '  s += texture2D(tDiffuse, vUv + dir * 1.3846153).rgb * 0.3162162;',
+      '  s += texture2D(tDiffuse, vUv - dir * 1.3846153).rgb * 0.3162162;',
+      '  s += texture2D(tDiffuse, vUv + dir * 3.2307692).rgb * 0.0702702;',
+      '  s += texture2D(tDiffuse, vUv - dir * 3.2307692).rgb * 0.0702702;',
+      '  gl_FragColor = vec4(s, 1.0);',
+      '}'
+    ].join('\n'),
+    depthTest: false, depthWrite: false
+  });
+
+  const compMat = new T.ShaderMaterial({
+    uniforms: {
+      tDiffuse: { value: null }, tBloom: { value: null },
+      strength: { value: 0.46 }, uSat: { value: 1.10 }, uContrast: { value: 1.05 }
+    },
+    vertexShader: VS,
+    fragmentShader: [
+      'uniform sampler2D tDiffuse; uniform sampler2D tBloom;',
+      'uniform float strength; uniform float uSat; uniform float uContrast;',
+      'varying vec2 vUv;',
+      'void main(){',
+      '  vec3 base = texture2D(tDiffuse, vUv).rgb;',
+      '  vec3 bl = texture2D(tBloom, vUv).rgb;',
+      '  vec3 col = base + bl * strength;',
+      '  col = (col - 0.5) * uContrast + 0.5;',
+      '  float l = dot(col, vec3(0.299, 0.587, 0.114));',
+      '  col = mix(vec3(l), col, uSat);',
+      '  gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);',
+      '}'
+    ].join('\n'),
+    depthTest: false, depthWrite: false
+  });
+
+  let rtScene = null, rtA = null, rtB = null, rtW = 0, rtH = 0;
+
+  function makeRT(w, h, depth) {
+    return new T.WebGLRenderTarget(Math.max(2, w), Math.max(2, h), {
+      minFilter: T.LinearFilter, magFilter: T.LinearFilter,
+      format: T.RGBAFormat, type: T.UnsignedByteType,
+      depthBuffer: !!depth, stencilBuffer: false
+    });
+  }
+
+  function resizeRT() {
+    const c = renderer.domElement;
+    const w = Math.max(2, c.width), h = Math.max(2, c.height);
+    if (rtScene && w === rtW && h === rtH) return;
+    rtW = w; rtH = h;
+    if (rtScene) rtScene.dispose();
+    if (rtA) rtA.dispose();
+    if (rtB) rtB.dispose();
+    rtScene = makeRT(w, h, true);
+    rtScene.texture.colorSpace = T.SRGBColorSpace;   // نفس شكل الرسم على الشاشة
+    const bw = Math.round(w * 0.5), bh = Math.round(h * 0.5);
+    rtA = makeRT(bw, bh, false);
+    rtB = makeRT(bw, bh, false);
+  }
+
+  function blit(mat, target) {
+    quadMesh.material = mat;
+    renderer.setRenderTarget(target);
+    renderer.render(quadScene, quadCam);
+  }
+
+  /* ============================================================
+     ٤) السما — قبة متدرّجة بلون الضباب نفسه + هالة شمس/قمر
+     ============================================================ */
+  const skyU = {
+    uTop: { value: new T.Color(0x1d3f74) },
+    uHorizon: { value: new T.Color(0xbcd6ea) },
+    uGround: { value: new T.Color(0x0a0f1e) },
+    uSunDir: { value: new T.Vector3(-0.4, 0.3, -1).normalize() },
+    uSunCol: { value: new T.Color(0xfff0d0) },
+    uSunAmt: { value: 0.55 },
+    uMoonDir: { value: new T.Vector3(0.5, 0.5, -1).normalize() },
+    uMoonCol: { value: new T.Color(0x9fb8ff) },
+    uMoonAmt: { value: 0 }
+  };
+
+  const skyMat = new T.ShaderMaterial({
+    uniforms: skyU,
+    side: T.BackSide,
+    depthWrite: false,
+    depthTest: false,
+    fog: false,
+    vertexShader: [
+      'varying vec3 vDir;',
+      'void main(){',
+      '  vec4 wp = modelMatrix * vec4(position, 1.0);',
+      '  vDir = wp.xyz - cameraPosition;',
+      '  gl_Position = projectionMatrix * viewMatrix * wp;',
+      '}'
+    ].join('\n'),
+    fragmentShader: [
+      'uniform vec3 uTop, uHorizon, uGround, uSunCol, uMoonCol;',
+      'uniform vec3 uSunDir, uMoonDir;',
+      'uniform float uSunAmt, uMoonAmt;',
+      'varying vec3 vDir;',
+      'float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }',
+      'void main(){',
+      '  vec3 d = normalize(vDir);',
+      '  float up = clamp(d.y, 0.0, 1.0);',
+      '  vec3 col = mix(uHorizon, uTop, pow(up, 0.45));',
+      '  col = mix(col, uGround, clamp(-d.y * 2.2, 0.0, 1.0));',
+      '  float sd = max(dot(d, normalize(uSunDir)), 0.0);',
+      '  col += uSunCol * (pow(sd, 220.0) * 1.1 + pow(sd, 14.0) * 0.30 + pow(sd, 3.0) * 0.10) * uSunAmt;',
+      '  float md = max(dot(d, normalize(uMoonDir)), 0.0);',
+      '  col += uMoonCol * (pow(md, 900.0) * 0.9 + pow(md, 30.0) * 0.22 + pow(md, 5.0) * 0.06) * uMoonAmt;',
+      '  col += (hash(gl_FragCoord.xy) - 0.5) * (1.5 / 255.0);',
+      '  gl_FragColor = vec4(col, 1.0);',
+      '}'
+    ].join('\n')
+  });
+
+  const skyDome = new T.Mesh(new T.SphereGeometry(320, 28, 18), skyMat);
+  skyDome.frustumCulled = false;
+  skyDome.renderOrder = -1000;
+  scene.add(skyDome);
+
+  /* شمس/قمر الموجودين في track.js — بنقرا مواقعهم بس */
+  let sunSprite = null, moonSprite = null;
+  for (let i = 0; i < scene.children.length; i++) {
+    const o = scene.children[i];
+    if (o.isSprite) {
+      if (Math.abs(o.scale.x - 14) < 0.5) sunSprite = o;
+      else if (Math.abs(o.scale.x - 9) < 0.5) moonSprite = o;
+    }
+  }
+
+  const cTmp = new T.Color(), cTmp2 = new T.Color();
+  const NIGHT_TOP = new T.Color(0x050a1a), DAY_BLUE = new T.Color(0x2a6fd0);
+
+  function updateSky() {
+    const fogC = world.fog ? world.fog.color : cTmp.set(0x232244);
+    const night = world.night || 0;
+    skyU.uHorizon.value.copy(fogC).multiplyScalar(0.94);
+    /* فوق: أغمق من الأفق مع ميل للأزرق نهارًا وأسود مزرق ليلًا */
+    cTmp2.copy(fogC).multiplyScalar(0.42);
+    cTmp2.lerp(DAY_BLUE, 0.52 * (1 - night));
+    cTmp2.lerp(NIGHT_TOP, night * 0.8);
+    skyU.uTop.value.copy(cTmp2);
+    skyU.uGround.value.copy(fogC).multiplyScalar(0.55);
+
+    if (sunSprite) {
+      skyU.uSunDir.value.copy(sunSprite.position).normalize();
+      skyU.uSunCol.value.copy(sunSprite.material.color);
+      skyU.uSunAmt.value = clamp(1 - night * 1.15, 0, 1) * 0.5;
+    }
+    if (moonSprite) {
+      skyU.uMoonDir.value.copy(moonSprite.position).normalize();
+      skyU.uMoonAmt.value = clamp(night * 1.2, 0, 1) * 0.9;
+    }
+    /* القبة بتلف مع الكاميرا عشان الأفق يفضل ثابت */
+    skyDome.position.copy(camera.position);
+  }
+
+  /* ============================================================
+     ٥) أنوار العربية: كشافات مخروطية + بركة نور على الأسفلت + ظل تحتها
+     ============================================================ */
+  const beams = [];
+  const BEAM_LEN = 14;
+  const beamMat = new T.ShaderMaterial({
+    uniforms: { uColor: { value: new T.Color(0xffeec2) }, uAmt: { value: 0 } },
+    vertexShader: [
+      'varying float vFade; varying vec3 vN; varying vec3 vV;',
+      'void main(){',
+      '  vFade = clamp(1.0 + position.z / ' + BEAM_LEN.toFixed(1) + ', 0.0, 1.0);',
+      '  vec4 mv = modelViewMatrix * vec4(position, 1.0);',
+      '  vN = normalize(normalMatrix * normal);',
+      '  vV = normalize(-mv.xyz);',
+      '  gl_Position = projectionMatrix * mv;',
+      '}'
+    ].join('\n'),
+    fragmentShader: [
+      'uniform vec3 uColor; uniform float uAmt;',
+      'varying float vFade; varying vec3 vN; varying vec3 vV;',
+      'void main(){',
+      '  float edge = abs(dot(normalize(vN), normalize(vV)));',
+      '  float a = uAmt * pow(vFade, 1.7) * (0.35 + 0.65 * edge);',
+      '  gl_FragColor = vec4(uColor * a, a);',
+      '}'
+    ].join('\n'),
+    transparent: true, depthWrite: false,
+    blending: T.AdditiveBlending, side: T.DoubleSide, fog: false
+  });
+  const beamGeo = new T.ConeGeometry(1.25, BEAM_LEN, 14, 1, true);
+  beamGeo.rotateX(Math.PI / 2);
+  beamGeo.translate(0, 0, -BEAM_LEN / 2);
+  for (let i = 0; i < 2; i++) {
+    const b = new T.Mesh(beamGeo, beamMat);
+    b.position.set(i === 0 ? -0.62 : 0.62, 0.62, -1.85);
+    b.rotation.x = -0.045;
+    b.renderOrder = 3;
+    player.add(b);
+    beams.push(b);
+  }
+
+  const poolGeo = new T.PlaneGeometry(11, 18);
+  poolGeo.rotateX(-Math.PI / 2);
+  const headPoolMat = new T.MeshBasicMaterial({
+    map: glowTex, color: 0xfff0c8, transparent: true, opacity: 0,
+    blending: T.AdditiveBlending, depthWrite: false, fog: false
+  });
+  const headPool = new T.Mesh(poolGeo, headPoolMat);
+  headPool.position.set(0, 0.03, -9);
+  headPool.renderOrder = 2;
+  player.add(headPool);
+
+  const shadowMat = new T.MeshBasicMaterial({
+    map: softTex, color: 0x000000, transparent: true, opacity: 0.5, depthWrite: false, fog: false
+  });
+  const shadowGeo = new T.PlaneGeometry(3.4, 6.8);
+  shadowGeo.rotateX(-Math.PI / 2);
+  const contact = new T.Mesh(shadowGeo, shadowMat);
+  contact.position.set(0, 0.018, 0);
+  contact.renderOrder = 2;
+  player.add(contact);
+
+  /* ============================================================
+     ٦) جزيئات: دخان كاوتش + شرار نيترو
+     ============================================================ */
+  const P_VS = [
+    'attribute float aSize; attribute float aAlpha;',
+    'varying float vA;',
+    'void main(){',
+    '  vA = aAlpha;',
+    '  vec4 mv = modelViewMatrix * vec4(position, 1.0);',
+    '  gl_PointSize = aSize * (320.0 / max(0.001, -mv.z));',
+    '  gl_Position = projectionMatrix * mv;',
+    '}'
+  ].join('\n');
+  const P_FS = [
+    'uniform sampler2D uMap; uniform vec3 uColor;',
+    'varying float vA;',
+    'void main(){',
+    '  vec4 t = texture2D(uMap, gl_PointCoord);',
+    '  gl_FragColor = vec4(uColor, t.a * vA);',
+    '}'
+  ].join('\n');
+
+  function makeParticles(n, color, additive, gravity) {
+    const geo = new T.BufferGeometry();
+    const pos = new Float32Array(n * 3);
+    const size = new Float32Array(n);
+    const alpha = new Float32Array(n);
+    for (let i = 0; i < n; i++) pos[i * 3 + 1] = -200;
+    geo.setAttribute('position', new T.BufferAttribute(pos, 3));
+    geo.setAttribute('aSize', new T.BufferAttribute(size, 1));
+    geo.setAttribute('aAlpha', new T.BufferAttribute(alpha, 1));
+    const mat = new T.ShaderMaterial({
+      uniforms: { uMap: { value: softTex }, uColor: { value: new T.Color(color) } },
+      vertexShader: P_VS, fragmentShader: P_FS,
+      transparent: true, depthWrite: false,
+      blending: additive ? T.AdditiveBlending : T.NormalBlending
+    });
+    const pts = new T.Points(geo, mat);
+    pts.frustumCulled = false;
+    pts.renderOrder = 4;
+    scene.add(pts);
+    return {
+      geo: geo, pos: pos, size: size, alpha: alpha,
+      vel: new Float32Array(n * 3), life: new Float32Array(n), max: new Float32Array(n),
+      n: n, head: 0, gravity: gravity, grow: 1, pts: pts
+    };
+  }
+
+  const smoke = makeParticles(40, 0xd9e2f2, false, -0.4);
+  smoke.grow = 2.6;
+  const embers = makeParticles(48, 0xffb457, true, -7);
+
+  function emit(sys, x, y, z, vx, vy, vz, life, size) {
+    const i = sys.head = (sys.head + 1) % sys.n;
+    sys.pos[i * 3] = x; sys.pos[i * 3 + 1] = y; sys.pos[i * 3 + 2] = z;
+    sys.vel[i * 3] = vx; sys.vel[i * 3 + 1] = vy; sys.vel[i * 3 + 2] = vz;
+    sys.life[i] = life; sys.max[i] = life;
+    sys.size[i] = size;
+    sys.alpha[i] = 1;
+  }
+
+  function updateParticles(sys, dt, speed) {
+    let any = false;
+    for (let i = 0; i < sys.n; i++) {
+      if (sys.life[i] <= 0) continue;
+      any = true;
+      sys.life[i] -= dt;
+      if (sys.life[i] <= 0) { sys.pos[i * 3 + 1] = -200; sys.alpha[i] = 0; continue; }
+      sys.vel[i * 3 + 1] += sys.gravity * dt;
+      sys.pos[i * 3] += sys.vel[i * 3] * dt;
+      sys.pos[i * 3 + 1] += sys.vel[i * 3 + 1] * dt;
+      sys.pos[i * 3 + 2] += (sys.vel[i * 3 + 2] + speed * 0.55) * dt;
+      const k = sys.life[i] / sys.max[i];
+      sys.alpha[i] = k * k * 0.85;
+      sys.size[i] += sys.grow * dt;
+    }
+    sys.geo.attributes.position.needsUpdate = true;
+    sys.geo.attributes.aAlpha.needsUpdate = true;
+    sys.geo.attributes.aSize.needsUpdate = true;
+    sys.pts.visible = any;
+  }
+
+  /* ============================================================
+     ٧) أحداث: نيترو + خبطة (بنلفّ RR.ui.flash، مش بنغيّر اللعب)
+     ============================================================ */
+  let nitroT = 0, shakeT = 0, shakeAmp = 0;
+
+  function triggerNitro() {
+    if (game.state !== 'playing') return;
+    nitroT = 1.6;
+    shakeT = Math.max(shakeT, 0.55);
+    shakeAmp = Math.max(shakeAmp, 0.16);
+  }
+
+  const nitroBtn = document.getElementById('nitroBtn');
+  if (nitroBtn) nitroBtn.addEventListener('pointerdown', triggerNitro, true);
+  window.addEventListener('keydown', function (e) {
+    const k = e.key;
+    if (k === 'n' || k === 'N' || k === 'Shift' || k === ' ') { /* مسافة = إيقاف في game.js */ }
+    if (k === 'n' || k === 'N') triggerNitro();
+  }, true);
+
+  if (RR.ui && typeof RR.ui.flash === 'function') {
+    const origFlash = RR.ui.flash;
+    RR.ui.flash = function (kind) {
+      origFlash.apply(RR.ui, arguments);
+      if (kind === 'shield') {
+        shakeT = Math.max(shakeT, 0.45); shakeAmp = Math.max(shakeAmp, 0.12);
+        const p = player.position;
+        for (let i = 0; i < 12; i++) {
+          emit(embers, p.x + (Math.random() - 0.5) * 1.6, 0.7, -1.4,
+            (Math.random() - 0.5) * 7, 2 + Math.random() * 5, 2 + Math.random() * 4, 0.5, 0.5);
+        }
+      } else {
+        shakeT = Math.max(shakeT, 0.7); shakeAmp = Math.max(shakeAmp, 0.22);
+        const p = player.position;
+        for (let i = 0; i < 22; i++) {
+          emit(embers, p.x + (Math.random() - 0.5) * 2.2, 0.6 + Math.random() * 0.6, -1.6,
+            (Math.random() - 0.5) * 10, 3 + Math.random() * 7, 2 + Math.random() * 6, 0.65, 0.55);
+        }
+      }
+    };
+  }
+
+  /* ============================================================
+     ٨) طبقة السرعة (DOM) — خطوط إشعاعية + فينييت
+     ============================================================ */
+  const streakEl = document.getElementById('fxSpeed');
+  (function paintStreaks() {
+    if (!streakEl) return;
+    const S = 320;
+    const c = document.createElement('canvas');
+    c.width = c.height = S;
+    const ctx = c.getContext('2d');
+    const cx = S / 2, cy = S / 2;
+    ctx.clearRect(0, 0, S, S);
+    for (let i = 0; i < 130; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r0 = 70 + Math.random() * 55;
+      const r1 = S * 0.62;
+      const w = 0.6 + Math.random() * 2.2;
+      const g = ctx.createLinearGradient(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0,
+        cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      g.addColorStop(0, 'rgba(255,255,255,0)');
+      g.addColorStop(0.35, 'rgba(226,238,255,' + (0.10 + Math.random() * 0.16).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.strokeStyle = g;
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+      ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      ctx.stroke();
+    }
+    streakEl.style.backgroundImage = 'url(' + c.toDataURL() + ')';
+  })();
+
+  let streakK = 0;
+
+  /* ============================================================
+     ٩) ضبط المواد والظلال (رسم بس)
+     ============================================================ */
+  (function polishScene() {
+    if (world.sun && world.sun.shadow) {
+      const sh = world.sun.shadow;
+      sh.mapSize.set(isTouch ? 1024 : 2048, isTouch ? 1024 : 2048);
+      sh.camera.left = -16; sh.camera.right = 16;
+      sh.camera.top = 28; sh.camera.bottom = -38;
+      sh.camera.near = 1; sh.camera.far = 90;
+      sh.camera.updateProjectionMatrix();
+      sh.bias = -0.0009;
+      sh.normalBias = 0.022;
+      if (sh.map) { sh.map.dispose(); sh.map = null; }
+    }
+    player.traverse(function (o) {
+      if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; }
+    });
+    scene.traverse(function (o) {
+      if (!o.isMesh || !o.material) return;
+      const m = o.material;
+      if (m.isMeshStandardMaterial && !m.__fxDone) {
+        m.__fxDone = true;
+        m.envMapIntensity = Math.max(m.envMapIntensity || 1, 1.15);
+      }
+    });
+  })();
+
+  /* ============================================================
+     ١٠) التحديث لكل فريم
+     ============================================================ */
+  let lastT = secs(), lastPx = player.position.x, startT = secs();
+  const camPos = new T.Vector3();
+  const camQuat = new T.Quaternion();
+  let camFov = 0;
+
+  /* كاميرا ناعمة: بنحسبها إحنا كل فريم بدل ما نسيب أكتر من نظام بيكتب نفس الترانسفورم.
+     كل التمهيد أسّي على dt الحقيقي، فمفيش قفزات ولا رجّة لما العربية تغيّر حارة. */
+  const cam = { x: 0, y: 5.4, aim: 0, roll: 0, vx: 0, ready: false };
+
+  function updateCameraRig(dt) {
+    if (q.pose) {
+      camera.position.set(q.pose.p[0], q.pose.p[1], q.pose.p[2]);
+      camera.lookAt(q.pose.t[0], q.pose.t[1], q.pose.t[2]);
+      return;
+    }
+    const px = player.position.x;
+    const speed = game.speed || 0;
+    const sp = clamp((speed - 26) / 26, 0, 1.4);
+    if (!cam.ready) {
+      cam.x = px * 0.62; cam.aim = px * 0.62; cam.y = 5.4 + sp * 0.5; cam.ready = true;
+    }
+    const kPos = 1 - Math.exp(-dt * 4.0);
+    const kAim = 1 - Math.exp(-dt * 5.2);
+    const kY = 1 - Math.exp(-dt * 3.0);
+    cam.x += (px * 0.62 - cam.x) * kPos;
+    cam.aim += (px * 0.62 - cam.aim) * kAim;
+    cam.y += ((5.4 + sp * 0.5) - cam.y) * kY;
+
+    /* ميل خفيف من سرعة جانبية ممرّرة على فلتر — مش من laneVel الخام */
+    const vx = (px - lastPx) / Math.max(0.001, dt);
+    cam.vx += (vx - cam.vx) * (1 - Math.exp(-dt * 7.0));
+    const wantRoll = clamp(-cam.vx * 0.0032, -0.0125, 0.0125);
+    cam.roll += (wantRoll - cam.roll) * (1 - Math.exp(-dt * 6.0));
+
+    camera.position.set(cam.x, cam.y, 12.1 - sp * 1.4);
+    camera.lookAt(cam.aim, 1.0, -21);
+    camera.rotateZ(cam.roll);
+  }
+
+  function beforeFrame(dt) {
+    const playing = game.state === 'playing';
+    const speed = game.speed || 0;
+    const night = world.night || 0;
+
+    if (nitroT > 0) nitroT = Math.max(0, nitroT - dt);
+
+    /* ---- كاميرا: تتبّع ناعم + كيك نيترو + رجّة ---- */
+    camPos.copy(camera.position);
+    camQuat.copy(camera.quaternion);
+    camFov = camera.fov;
+
+    updateCameraRig(dt);
+    if (q.trace) q.trace.push([+camera.position.x.toFixed(3), +camera.rotation.z.toFixed(4), +camera.fov.toFixed(1)]);
+
+    if (nitroT > 0) {
+      const k = Math.min(1, nitroT / 1.15);
+      camera.fov = camFov + 7.5 * k * k;
+      camera.updateProjectionMatrix();
+    }
+    if (shakeT > 0) {
+      shakeT = Math.max(0, shakeT - dt);
+      const s = shakeAmp * (shakeT * shakeT);
+      camera.position.x += (Math.random() - 0.5) * s;
+      camera.position.y += (Math.random() - 0.5) * s * 0.8;
+      camera.position.z += (Math.random() - 0.5) * s * 0.5;
+    } else {
+      shakeAmp = 0;
+    }
+
+    /* ---- سما + ضباب ---- */
+    updateSky();
+
+    /* ---- أنوار العربية ---- */
+    const hl = clamp((world.headlight || 0) * 1.0 + (night > 0.25 ? 0.12 : 0), 0, 1.6);
+    beamMat.uniforms.uAmt.value = 0.30 * hl;
+    headPoolMat.opacity = 0.22 * hl;
+    for (let i = 0; i < beams.length; i++) beams[i].visible = hl > 0.05;
+    headPool.visible = hl > 0.05;
+    shadowMat.opacity = 0.34 + night * 0.12;
+
+    /* هالة فوانيس العربية بالليل */
+    const hg = player.userData.headGlow;
+    if (hg && hg.length) {
+      const lit = clamp((world.headlight || 0) * 0.85, 0, 1);
+      for (let i = 0; i < hg.length; i++) hg[i].material.opacity = lit;
+    }
+
+    /* ---- دخان الكاوتش عند تغيير حارة عنيف ---- */
+    const px = player.position.x;
+    const vx = (px - lastPx) / Math.max(0.001, dt);
+    lastPx = px;
+    if (playing && speed > 16 && Math.abs(vx) > 2.1) {
+      const side = vx > 0 ? -1 : 1;
+      const z = 2.05;
+      for (let i = 0; i < 2; i++) {
+        emit(smoke, px + side * (0.8 + Math.random() * 0.25), 0.18, z + (Math.random() - 0.5) * 0.5,
+          side * (1.2 + Math.random() * 1.6), 0.5 + Math.random() * 0.7, 1.5 + Math.random() * 2,
+          0.75, 0.9);
+      }
+    }
+
+    /* ---- شرار النيترو ---- */
+    if (nitroT > 0 && playing) {
+      for (let i = 0; i < 3; i++) {
+        emit(embers, px + (Math.random() - 0.5) * 1.1, 0.45 + Math.random() * 0.2, 2.3,
+          (Math.random() - 0.5) * 2.2, 0.6 + Math.random() * 1.4, 4 + Math.random() * 5, 0.35, 0.34);
+      }
+    }
+
+    updateParticles(smoke, dt, speed);
+    updateParticles(embers, dt, speed);
+
+    /* ---- طبقة السرعة ---- */
+    const spK = clamp((speed - 26) / 46, 0, 1);
+    const want = clamp(spK * 0.55 + (nitroT > 0 ? 0.35 : 0), 0, 0.9);
+    streakK += (want - streakK) * Math.min(1, dt * 6);
+    if (streakEl) {
+      streakEl.style.opacity = (streakK * 0.55).toFixed(3);
+      const sc = 1.02 + streakK * 0.10;
+      streakEl.style.transform = 'scale(' + sc.toFixed(3) + ')';
+    }
+
+    /* ---- بلوم أقوى شوية مع النيترو ---- */
+    compMat.uniforms.strength.value = 0.46 + (nitroT > 0 ? 0.30 : 0) + night * 0.14;
+
+    /* ---- قياس الأداء وتهبيط الجودة ---- */
+    q.frameMs += (dt * 1000 - q.frameMs) * 0.06;
+    if (!q.lock && secs() - startT > 3 && secs() - q.since > 1.6) {
+      const fps = 1000 / q.frameMs;
+      if (fps < 42 && q.tier === 2) { q.tier = 1; q.bloom = false; q.drops++; q.since = secs(); }
+      else if (fps < 34 && q.tier === 1) { q.tier = 0; q.drops++; q.since = secs(); if (world.sun) world.sun.castShadow = false; }
+      else if (fps < 26 && q.tier === 0 && renderer.getPixelRatio() > 1) {
+        renderer.setPixelRatio(1); renderer.setSize(window.innerWidth, window.innerHeight);
+        q.drops++; q.since = secs();
+      }
+      q.since = secs();
+    }
+  }
+
+  function afterFrame() {
+    camera.position.copy(camPos);
+    camera.quaternion.copy(camQuat);
+    camera.fov = camFov;
+    camera.updateProjectionMatrix();
+  }
+
+  /* ============================================================
+     ١١) لفّ الرسم
+     ============================================================ */
+  const origRender = renderer.render.bind(renderer);
+
+  renderer.render = function (sc, cam) {
+    if (sc !== scene || cam !== camera) return origRender(sc, cam);
+    const t = secs();
+    const dt = Math.min(0.1, Math.max(0.0005, t - lastT));
+    lastT = t;
+
+    beforeFrame(dt);
+
+    if (q.bloom && q.tier > 0) {
+      resizeRT();
+      renderer.setRenderTarget(rtScene);
+      origRender(sc, cam);
+      q.calls = renderer.info.render.calls;
+      q.tris = renderer.info.render.triangles;
+
+      brightMat.uniforms.tDiffuse.value = rtScene.texture;
+      blit(brightMat, rtA);
+
+      blurMat.uniforms.tDiffuse.value = rtA.texture;
+      blurMat.uniforms.dir.value.set(1.15 / rtA.width, 0);
+      blit(blurMat, rtB);
+
+      blurMat.uniforms.tDiffuse.value = rtB.texture;
+      blurMat.uniforms.dir.value.set(0, 1.15 / rtA.height);
+      blit(blurMat, rtA);
+
+      compMat.uniforms.tDiffuse.value = rtScene.texture;
+      compMat.uniforms.tBloom.value = rtA.texture;
+      blit(compMat, null);
+    } else {
+      origRender(sc, cam);
+      q.calls = renderer.info.render.calls;
+      q.tris = renderer.info.render.triangles;
+    }
+
+    afterFrame();
+  };
+
+  /* ============================================================
+     ١٢) خطاف للاختبار والقياس
+     ============================================================ */
+  window.__fx = {
+    get tier() { return q.tier; },
+    get bloom() { return q.bloom; },
+    get frameMs() { return +q.frameMs.toFixed(2); },
+    get fps() { return +(1000 / q.frameMs).toFixed(1); },
+    get drops() { return q.drops; },
+    get calls() { return q.calls || 0; },
+    get tris() { return q.tris || 0; },
+    lock: function (tier) { q.lock = true; q.tier = tier; q.bloom = tier > 0; },
+    unlock: function () { q.lock = false; q.since = secs(); },
+    nitro: triggerNitro,
+    poseCamera: function (p, t) { q.pose = p ? { p: p, t: t } : null; },
+    startTrace: function () { q.trace = []; },
+    stopTrace: function () { const t = q.trace; q.trace = null; return t; },
+    reset: function () { q.frameMs = 16.7; q.since = secs(); startT = secs(); }
+  };
 })(window.RR);
 
 </script>
