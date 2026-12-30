@@ -693,6 +693,91 @@ body.screen-open .scrim{opacity:.22}
   .garage-body{padding-bottom:2px}
 }
 
+/* ===== شاشات قصيرة ===== */
+@media (max-height:700px){
+  .sw{width:38px;height:38px;border-radius:12px}
+  .swatches{gap:7px}
+  .gsection{margin-bottom:10px}
+  .up.part{padding:8px 10px;gap:6px}
+}
+@media (max-height:660px){
+  .sw{width:33px;height:33px;border-radius:10px}
+  .swatches{gap:6px}
+  .gsection{margin-bottom:8px}
+  .gsection h3{margin-bottom:6px}
+  .lookrow{padding:8px 10px;margin-bottom:6px;border-radius:13px}
+  .lookrow .desc{display:none}
+  .lookrow .name{font-size:12px}
+  .toggle{width:46px;height:27px}
+  .panel.tall .actions{margin-top:6px}
+  .garage-body{padding-bottom:2px}
+}
+
+/* ===== سلّم قطع التطوير ===== */
+.up.part{flex-direction:column;align-items:stretch;gap:7px;padding:10px 11px}
+.up-head{display:flex;align-items:center;gap:9px}
+.up-head .info{flex:1;min-width:0;text-align:start}
+.up.part .name{display:flex;align-items:baseline;gap:7px;justify-content:space-between}
+.up.part .name .lvl{color:var(--accent);font-size:11px;font-weight:800}
+.statline{font-size:10.5px;color:var(--dim);font-weight:700;margin-top:2px}
+.statline b{color:#dbe6ff;font-variant-numeric:tabular-nums}
+.ladder{display:flex;gap:4px}
+.step{
+  flex:1;min-width:0;text-align:center;
+  font-size:9.5px;font-weight:800;letter-spacing:0;
+  padding:3px 2px;border-radius:7px;
+  border:1px solid rgba(255,255,255,.08);
+  color:rgba(200,212,235,.45);
+  background:rgba(255,255,255,.02);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.step.owned{color:#0c1220;background:linear-gradient(180deg,#7fe0a6,#3fc07d);border-color:transparent}
+.step.now{color:#fff;background:rgba(255,138,31,.22);border-color:rgba(255,138,31,.55)}
+.step.next{color:#ffd9a8;border-color:rgba(255,138,31,.45);border-style:dashed}
+.step.locked{opacity:.55}
+.buytxt{font-size:10.5px;color:var(--dim);font-weight:700}
+.buytxt b{color:#e8eefc}
+
+/* ===== شاشات قصيرة ===== */
+@media (max-height:700px){
+  .sw{width:38px;height:38px;border-radius:12px}
+  .swatches{gap:7px}
+  .gsection{margin-bottom:10px}
+  .up.part{padding:8px 10px;gap:6px}
+}
+@media (max-height:660px){
+  .sw{width:33px;height:33px;border-radius:10px}
+  .swatches{gap:6px}
+  .gsection{margin-bottom:8px}
+  .gsection h3{margin-bottom:6px}
+  .lookrow{padding:8px 10px;margin-bottom:6px;border-radius:13px}
+  .lookrow .desc{display:none}
+  .lookrow .name{font-size:12px}
+  .toggle{width:46px;height:27px}
+  .panel.tall .actions{margin-top:6px}
+  .garage-body{padding-bottom:2px}
+}
+
+/* ===== شاشات قصيرة ===== */
+@media (max-height:700px){
+  .sw{width:38px;height:38px;border-radius:12px}
+  .swatches{gap:7px}
+  .gsection{margin-bottom:10px}
+  .up.part{padding:8px 10px;gap:6px}
+}
+@media (max-height:660px){
+  .sw{width:33px;height:33px;border-radius:10px}
+  .swatches{gap:6px}
+  .gsection{margin-bottom:8px}
+  .gsection h3{margin-bottom:6px}
+  .lookrow{padding:8px 10px;margin-bottom:6px;border-radius:13px}
+  .lookrow .desc{display:none}
+  .lookrow .name{font-size:12px}
+  .toggle{width:46px;height:27px}
+  .panel.tall .actions{margin-top:6px}
+  .garage-body{padding-bottom:2px}
+}
+
 /* ===== عجلة القيادة ===== */
 .controls.wheel-mode{
   flex-direction:row-reverse;justify-content:flex-start;align-items:flex-end;gap:16px;
@@ -931,6 +1016,8 @@ svg{stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
 .overlay.show .panel,.overlay.show .home-wrap{animation:screenIn .26s cubic-bezier(.2,.9,.25,1) both}
 @media (prefers-reduced-motion:reduce){.overlay.show .panel,.overlay.show .home-wrap{animation:none}}
 
+/* القيادة التلقائية: العجلة بتختفي وبتبان بس في الوضع اليدوي */
+
 </style>
 </head>
 <body>
@@ -969,19 +1056,7 @@ svg{stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
       <div class="progress"><div class="fill" id="progFill"></div></div>
     </div>
 
-    <div class="controls wheel-mode" id="controls">
-      <div class="wheel" id="wheel" role="slider" aria-label="عجلة القيادة" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0" tabindex="0">
-        <div class="wheel-inner" id="wheelInner">
-          <span class="rim"></span>
-          <span class="spoke s-left"></span>
-          <span class="spoke s-right"></span>
-          <span class="spoke s-bottom"></span>
-          <span class="wheel-hub"></span>
-          <span class="mark"></span>
-        </div>
-      </div>
-      <button class="ctrl nitro hidden" id="nitroBtn" aria-label="نيترو" type="button">⚡</button>
-    </div>
+    <div class="controls" id="controls"></div>
   </div>
 
   <div class="flash" id="flash"></div>
@@ -2541,7 +2616,8 @@ window.RR = window.RR || {};
 
   /* ---------- HUD ---------- */
   function hudVisible(v) { el.hud.classList.toggle('off', !v); }
-  function nitroAvailable(v) { document.getElementById('nitroBtn').classList.toggle('hidden', !v); }
+
+  function nitroAvailable(v) { const n = document.getElementById('nitroBtn'); if (n) n.classList.toggle('hidden', !v); }
 
   let lastScore = -1, bumpTimer = null;
   function setHud(d) {
@@ -2775,7 +2851,6 @@ window.RR = window.RR || {};
 
   /* ---------- الأحداث ---------- */
   function bind(handlers) {
-    bindWheel(handlers);
     bindHome(handlers);
     $('startBtn').addEventListener('click', handlers.start);
     $('garageBtn').addEventListener('click', function () { handlers.openGarage('start'); });
@@ -2789,7 +2864,8 @@ window.RR = window.RR || {};
     $('playAgainBtn').addEventListener('click', handlers.playAgain);
     $('winGarageBtn').addEventListener('click', function () { handlers.openGarage('win'); });
     $('pauseBtn').addEventListener('click', handlers.pauseToggle);
-    $('nitroBtn').addEventListener('click', handlers.nitro);
+    const nb = $('nitroBtn');
+    if (nb) nb.addEventListener('click', handlers.nitro);
     $('muteBtn').addEventListener('click', function () {
       const m = handlers.toggleMute();
       $('muteBtn').textContent = m ? '🔇' : '🔊';
@@ -2817,51 +2893,6 @@ window.RR = window.RR || {};
     });
   }
 
-  /* ---------- عجلة القيادة ---------- */
-  const WHEEL_MAX = 105;
-  function bindWheel(handlers) {
-    const w = document.getElementById('wheel');
-    const inner = document.getElementById('wheelInner');
-    if (!w || !inner) return;
-    let on = false, id = null, cx = 0, cy = 0;
-    function paint(deg, snap) {
-      inner.style.transition = snap ? 'transform .3s cubic-bezier(.2,1.2,.3,1)' : 'none';
-      inner.style.transform = 'rotate(' + deg.toFixed(1) + 'deg)';
-      w.classList.toggle('limit', Math.abs(deg) > WHEEL_MAX * 0.9);
-      w.setAttribute('aria-valuenow', (deg / WHEEL_MAX).toFixed(2));
-    }
-    function move(e) {
-      const dx = e.clientX - cx, dy = e.clientY - cy;
-      let deg = Math.atan2(dx, -dy) * 180 / Math.PI;
-      if (deg > 180) deg -= 360;
-      deg = Math.max(-WHEEL_MAX, Math.min(WHEEL_MAX, deg));
-      paint(deg, false);
-      if (handlers.steer) handlers.steer(deg / WHEEL_MAX);
-    }
-    function down(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      const r = w.getBoundingClientRect();
-      cx = r.left + r.width / 2; cy = r.top + r.height / 2;
-      on = true; id = e.pointerId;
-      w.classList.add('grab');
-      try { w.setPointerCapture(id); } catch (err) {}
-      move(e);
-    }
-    function up() {
-      if (!on) return;
-      on = false; id = null;
-      w.classList.remove('grab');
-      paint(0, true);
-      if (handlers.steer) handlers.steer(0);
-    }
-    w.addEventListener('pointerdown', down);
-    w.addEventListener('pointermove', function (e) { if (on && e.pointerId === id) move(e); });
-    w.addEventListener('pointerup', up);
-    w.addEventListener('pointercancel', up);
-    w.addEventListener('lostpointercapture', up);
-  }
-
   /* ---------- الشاشة الرئيسية ---------- */
   function bindHome(handlers) {
     const home = document.getElementById('startScreen');
@@ -2872,25 +2903,22 @@ window.RR = window.RR || {};
       const q = e.target.closest('[data-quick]');
       if (q) {
         const k = q.getAttribute('data-quick');
-        if (k === 'shop' && handlers.openGarage) handlers.openGarage('start');
-        else if (k === 'driver' && handlers.openGarage) handlers.openGarage('start');
+        if ((k === 'shop' || k === 'driver') && handlers.openGarage) handlers.openGarage('start');
         else toast(k === 'boost' ? 'النيترو بيتفتح من الجاراج' : 'المشروع = مراحلك — كمّل مرحلة عشان تفتح اللي بعدها', 2200);
         return;
       }
       const c = e.target.closest('[data-cur]');
       if (c) {
         const k = c.getAttribute('data-cur');
-        const msg = k === 'coins' ? 'الكاش: من المسافة والعملات اللي بتلمّها في السباق'
+        toast(k === 'coins' ? 'الكاش: من المسافة والعملات اللي بتلمّها في السباق'
           : (k === 'gold' ? 'الذهب: مكافأة كل مرحلة — بتزيد مع الصعوبة'
-            : 'الجواهر: على كل تحدي بتخلصه');
-        toast(msg, 2800);
+            : 'الجواهر: على كل تحدي بتخلصه'), 2800);
         return;
       }
       if (e.target.closest('#eventsBtn')) { if (handlers.event) handlers.event(); return; }
       if (e.target.closest('#missionsBtn')) { show('missions'); return; }
       if (e.target.closest('#missionsClose')) { show('start'); return; }
-      const s2 = e.target.closest('#settingsBtn');
-      if (s2 && handlers.mute) handlers.mute();
+      if (e.target.closest('#settingsBtn') && handlers.mute) handlers.mute();
     });
   }
 
@@ -3473,6 +3501,11 @@ window.RR = window.RR || {};
   let distanceRun = 0;
   let incomeAcc = 0;
   let eventRun = false;
+  let throttle = 0;          // 0 = كوستنج، 1 = دباسة
+  let autoSteer = true;      // القيادة التلقائية (الافتراضي)
+  let autoCool = 0;
+  let autoLast = -1;
+  let autoLastT = 0;
 
   function todayKey() {
     const d = new Date();
@@ -3596,7 +3629,8 @@ window.RR = window.RR || {};
     barrierPool.forEach(function (o) { o.active = false; o.mesh.visible = false; });
     coinPool.forEach(function (o) { o.active = false; o.mesh.visible = false; });
     lane = 1; lanePos = 0; laneVel = 0; steerVis = 0;
-    wheelAngle = 0; wheelAcc = 0; wheelCool = 0;
+    autoCool = 0; autoLast = -1; autoLastT = 0;
+    throttle = 0;
     player.position.set(0, 0, 0);
     player.rotation.set(0, 0, 0);
     scoreF = 0; coinsRun = 0; hitsStage = 0;
@@ -3781,7 +3815,8 @@ window.RR = window.RR || {};
     Sound.buy();
     RR.ui.renderGarage(garageData());
     pushHud();
-    RR.ui.nitroAvailable(save.levels.nitro > 0);
+    setAuto(save.auto !== false);
+  RR.ui.nitroAvailable(save.levels.nitro > 0);
     if (state === 'ready') RR.ui.renderStart(startData());
     RR.ui.toast(u.name + ' مستوى ' + (lvl + 1));
   }
@@ -3811,6 +3846,67 @@ window.RR = window.RR || {};
   /* ============================================================
      ١١) توليد العقبات
      ============================================================ */
+  /* مسافة أقرب عقبة قدام في حارة معيّنة (الرقم أكبر = أأمن) */
+  function laneClear(l) {
+    let best = 999;
+    for (let i = 0; i < carPool.length; i++) {
+      const o = carPool[i];
+      if (o.active && o.lane === l && o.z < 4) {
+        const d = -o.z;
+        if (d < best) best = d;
+      }
+    }
+    for (let i = 0; i < barrierPool.length; i++) {
+      const o = barrierPool[i];
+      if (o.active && o.lane === l && o.z < 4) {
+        const d = -o.z;
+        if (d < best) best = d;
+      }
+    }
+    return best;
+  }
+
+  function autoDrive(dt) {
+    if (autoCool > 0) autoCool = Math.max(0, autoCool - dt);
+    autoLastT += dt;
+    const LOOK = 26 + speed * 0.55;
+    const cur = lane;
+    const c0 = laneClear(cur);
+    if (c0 > LOOK) return;
+    if (autoCool > 0) return;
+
+    let bestLane = cur, bestClear = c0 + 6;
+    for (let l = 0; l < 3; l++) {
+      if (Math.abs(l - cur) > 1) continue;
+      let c = laneClear(l);
+      if (l === cur) c += 6;
+      if (l === autoLast && autoLastT < 1.2) c -= 40;
+      if (c > bestClear) { bestClear = c; bestLane = l; }
+    }
+    if (bestLane === cur) return;
+    if (bestClear < 12) {
+      let alt = -1, altC = -1;
+      for (let l = 0; l < 3; l++) {
+        if (l === cur) continue;
+        const c = laneClear(l);
+        if (c > altC) { altC = c; alt = l; }
+      }
+      if (alt >= 0) bestLane = alt;
+      /* لو مفيش مخرج: النيترو بيفتح الطريق لوحده (مفيش زرار) */
+      if (bestClear < 9 && save.levels.nitro > 0 && boostCool <= 0) useNitro();
+    }
+    autoLast = cur;
+    autoLastT = 0;
+    lane = bestLane;
+    autoCool = 0.5;
+    Sound.lane();
+  }
+
+  function setAuto(v) {
+    autoSteer = !!v;
+    autoCool = 0; autoLast = -1;
+  }
+
   function laneBusy(l) {
     for (let i = 0; i < carPool.length; i++) {
       const o = carPool[i];
@@ -3878,20 +3974,11 @@ window.RR = window.RR || {};
 
     /* سرعة العربية بتقرب من الهدف بنعومة (تسارع) */
     const accel = 2.2 + 1.1 * save.levels.accel;
-    speedTarget = playerSpeed();
+    speedTarget = playerSpeed() * (0.55 + 0.45 * throttle);
     speed += (speedTarget - speed) * Math.min(1, dt * accel);
 
-    /* عجلة القيادة: لفّة صغيرة = ميل بسيط، لفّة كبيرة = انتقال حارة */
-    if (wheelCool > 0) wheelCool = Math.max(0, wheelCool - dt);
-    if (Math.abs(wheelAngle) > 0.16) wheelAcc += wheelAngle * dt * 2.8;
-    else wheelAcc *= Math.max(0, 1 - dt * 7);
-    if (wheelCool <= 0 && Math.abs(wheelAcc) >= 0.5) {
-      const wdir = wheelAcc > 0 ? 1 : -1;
-      const wt = clamp(lane + wdir, 0, 2);
-      if (wt !== lane) { lane = wt; Sound.lane(); }
-      wheelAcc = 0;
-      wheelCool = 0.32;
-    }
+    /* القيادة التلقائية: بتقرر بدري، حارة واحدة في المرة، ومش بترجع بسرعة */
+    if (autoSteer) autoDrive(dt);
 
     /* حركة المسار */
     const tx = LANES[lane];
@@ -3904,7 +3991,7 @@ window.RR = window.RR || {};
     player.position.x = lanePos;
     const lean = clamp(-laneVel * 0.035, -0.09, 0.09);
     player.rotation.z += (lean - player.rotation.z) * Math.min(1, dt * 10);
-    steerVis += (clamp(laneVel * 0.05 + wheelAngle * 0.34, -0.5, 0.5) - steerVis) * Math.min(1, dt * 8);
+    steerVis += (clamp(laneVel * 0.05, -0.35, 0.35) - steerVis) * Math.min(1, dt * 8);
 
     /* المسافة + دخل الرعاة */
     distanceRun += speed * dt;
@@ -4096,34 +4183,8 @@ window.RR = window.RR || {};
     RR.ui.flash('shield');
   }
 
-  /* ---------- عجلة القيادة: تحكم تناظري ---------- */
-  let wheelAngle = 0;     // -1 يسار .. 1 يمين
-  let wheelAcc = 0;
-  let wheelCool = 0;
+  /* مفيش أزرار تحكم: الدباسة + القيادة التلقائية بس */
 
-  function setWheel(v) {
-    wheelAngle = clamp(Number(v) || 0, -1, 1);
-  }
-
-  const leftBtn = document.getElementById('leftBtn');
-  const rightBtn = document.getElementById('rightBtn');
-
-  function bindHold(btn, dir) {
-    let timer = null;
-    function go(e) {
-      e.preventDefault();
-      moveLane(dir);
-      if (timer) clearInterval(timer);
-      timer = setInterval(function () { moveLane(dir); }, 190);
-    }
-    function stop() { if (timer) { clearInterval(timer); timer = null; } }
-    btn.addEventListener('pointerdown', go);
-    btn.addEventListener('pointerup', stop);
-    btn.addEventListener('pointercancel', stop);
-    btn.addEventListener('pointerleave', stop);
-  }
-  if (leftBtn) bindHold(leftBtn, -1);
-  if (rightBtn) bindHold(rightBtn, 1);
 
   window.addEventListener('keydown', function (e) {
     const k = e.key;
@@ -4147,13 +4208,15 @@ window.RR = window.RR || {};
   let touchX = null;
   const app = document.getElementById('app');
   app.addEventListener('pointerdown', function (e) {
-    if (e.target.closest('button, .wheel')) return;
+    if (e.target.closest('button')) return;
     touchX = e.clientX;
+    if (state === 'playing') throttle = 1;
   }, { passive: true });
   app.addEventListener('pointerup', function (e) {
-    if (touchX === null || e.target.closest('button, .wheel')) { touchX = null; return; }
+    throttle = 0;
+    if (touchX === null || e.target.closest('button')) { touchX = null; return; }
     const dx = e.clientX - touchX;
-    if (Math.abs(dx) > 32) moveLane(dx > 0 ? -1 : 1);
+    if (!autoSteer && Math.abs(dx) > 32) moveLane(dx > 0 ? -1 : 1);
     touchX = null;
   }, { passive: true });
 
@@ -4200,8 +4263,8 @@ window.RR = window.RR || {};
   }
 
   RR.ui.bind({
-    steer: setWheel,
     event: startEvent,
+    setAuto: function (v) { save.auto = !!v; saveDirty = true; setAuto(v); },
     start: startGame,
     openGarage: openGarage,
     closeGarage: closeGarage,
@@ -4293,8 +4356,11 @@ window.RR = window.RR || {};
     get race() { return { active: bot.active, level: bot.level || 1, lead: +bot.lead.toFixed(1), pos: bot.lead >= 0 ? 1 : 2, z: +bot.z.toFixed(1), lane: bot.lane, pace: +bot.pace.toFixed(3) }; },
     get challenges() { return challengeData(); },
     setBotPace: function (p) { bot.pace = Number(p) || 0.975; },
-    setSteer: setWheel,
-    get steer() { return +wheelAngle.toFixed(2); },
+    setThrottle: function (v) { throttle = v ? 1 : 0; },
+    get throttle() { return throttle; },
+    get auto() { return autoSteer; },
+    setAuto: function (v) { save.auto = !!v; saveDirty = true; setAuto(v); },
+    laneClear: function (l) { return Math.round(laneClear(l)); },
     resetChallenges: function () { save.ch = {}; saveDirty = true; saveNow(); },
     botWin: function () { return bot.wins; },
     get activeObs() { return carPool.concat(barrierPool).filter(function (o) { return o.active; }).length; },
