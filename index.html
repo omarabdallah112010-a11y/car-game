@@ -673,6 +673,14 @@ body.screen-open .scrim{opacity:.22}
 .buytxt{font-size:10.5px;color:var(--dim);font-weight:700}
 .buytxt b{color:#e8eefc}
 
+/* ===== شاشات قصيرة ===== */
+@media (max-height:700px){
+  .sw{width:38px;height:38px;border-radius:12px}
+  .swatches{gap:7px}
+  .gsection{margin-bottom:10px}
+  .up.part{padding:8px 10px;gap:6px}
+}
+
 </style>
 </head>
 <body>
@@ -3907,10 +3915,16 @@ window.RR = window.RR || {};
 
   const cTmp = new T.Color(), cTmp2 = new T.Color();
   const NIGHT_TOP = new T.Color(0x050a1a), DAY_BLUE = new T.Color(0x2a6fd0);
+  const HAZE = new T.Color(0x6f9fd0);
 
   function updateSky() {
     const fogC = world.fog ? world.fog.color : cTmp.set(0x232244);
     const night = world.night || 0;
+    /* لمسة لون على الضباب نفسه: الأفق يبقى مكان بمسافة، مش شريط أبيض */
+    if (world.fog) {
+      world.fog.color.multiplyScalar(1 - 0.10 * (1 - night));
+      world.fog.color.lerp(HAZE, 0.20 * (1 - night));
+    }
     skyU.uHorizon.value.copy(fogC).multiplyScalar(0.94);
     /* فوق: أغمق من الأفق مع ميل للأزرق نهارًا وأسود مزرق ليلًا */
     cTmp2.copy(fogC).multiplyScalar(0.42);
