@@ -681,6 +681,40 @@ body.screen-open .scrim{opacity:.22}
   .up.part{padding:8px 10px;gap:6px}
 }
 
+/* ===== عجلة القيادة ===== */
+.controls.wheel-mode{
+  flex-direction:row-reverse;justify-content:flex-start;align-items:flex-end;gap:16px;
+}
+.wheel{
+  width:132px;height:132px;border-radius:50%;position:relative;
+  display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;
+  background:radial-gradient(circle at 50% 38%,#2b3548,#0e1522 72%);
+  border:2px solid rgba(255,255,255,.13);
+  box-shadow:0 12px 28px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.14),inset 0 -8px 18px rgba(0,0,0,.5);
+  transition:box-shadow .16s ease,border-color .16s ease;
+}
+.wheel.grab{border-color:rgba(255,138,31,.5);box-shadow:0 12px 30px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.2),0 0 0 3px rgba(255,138,31,.14)}
+.wheel.limit{border-color:rgba(255,138,31,.75)}
+.wheel-inner{
+  width:82%;height:82%;border-radius:50%;position:relative;transform:rotate(0deg);
+  background:radial-gradient(circle at 50% 42%,#1c2637,#0a1019 78%);
+  border:1px solid rgba(255,255,255,.07);
+  box-shadow:inset 0 0 18px rgba(0,0,0,.7);
+}
+.wheel-spoke{
+  position:absolute;left:50%;top:9%;width:4px;height:82%;margin-left:-2px;border-radius:3px;
+  background:linear-gradient(180deg,var(--accent) 0%,rgba(255,138,31,.25) 45%,transparent 78%);
+}
+.wheel-hub{
+  position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
+  background:linear-gradient(180deg,#3d4a62,#141b28);
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 6px rgba(0,0,0,.5);
+}
+@media (max-height:640px){
+  .wheel{width:112px;height:112px}
+}
+
 </style>
 </head>
 <body>
@@ -717,10 +751,14 @@ body.screen-open .scrim{opacity:.22}
       <div class="progress"><div class="fill" id="progFill"></div></div>
     </div>
 
-    <div class="controls" id="controls">
-      <button class="ctrl" id="leftBtn" aria-label="يسار" type="button">◀</button>
+    <div class="controls wheel-mode" id="controls">
+      <div class="wheel" id="wheel" role="slider" aria-label="عجلة القيادة" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0" tabindex="0">
+        <div class="wheel-inner" id="wheelInner">
+          <span class="wheel-spoke"></span>
+          <span class="wheel-hub"></span>
+        </div>
+      </div>
       <button class="ctrl nitro hidden" id="nitroBtn" aria-label="نيترو" type="button">⚡</button>
-      <button class="ctrl" id="rightBtn" aria-label="يمين" type="button">▶</button>
     </div>
   </div>
 
@@ -2320,6 +2358,7 @@ window.RR = window.RR || {};
 
   /* ---------- الأحداث ---------- */
   function bind(handlers) {
+    bindWheel(handlers);
     $('startBtn').addEventListener('click', handlers.start);
     $('garageBtn').addEventListener('click', function () { handlers.openGarage('start'); });
     $('garageClose').addEventListener('click', handlers.closeGarage);
@@ -2358,6 +2397,50 @@ window.RR = window.RR || {};
       const tg = e.target.closest('[data-toggle]');
       if (tg) { handlers.toggleLook(tg.getAttribute('data-toggle')); }
     });
+  }
+
+  /* ---------- عجلة القيادة ---------- */
+  const WHEEL_MAX = 105;
+  function bindWheel(handlers) {
+    const w = document.getElementById('wheel');
+    const inner = document.getElementById('wheelInner');
+    if (!w || !inner) return;
+    let on = false, id = null, cx = 0, cy = 0;
+    function paint(deg, snap) {
+      inner.style.transition = snap ? 'transform .3s cubic-bezier(.2,1.2,.3,1)' : 'none';
+      inner.style.transform = 'rotate(' + deg.toFixed(1) + 'deg)';
+      w.classList.toggle('limit', Math.abs(deg) > WHEEL_MAX * 0.9);
+      w.setAttribute('aria-valuenow', (deg / WHEEL_MAX).toFixed(2));
+    }
+    function move(e) {
+      const dx = e.clientX - cx, dy = e.clientY - cy;
+      let deg = Math.atan2(dx, -dy) * 180 / Math.PI;
+      if (deg > 180) deg -= 360;
+      deg = Math.max(-WHEEL_MAX, Math.min(WHEEL_MAX, deg));
+      paint(deg, false);
+      if (handlers.steer) handlers.steer(deg / WHEEL_MAX);
+    }
+    function down(e) {
+      e.preventDefault();
+      const r = w.getBoundingClientRect();
+      cx = r.left + r.width / 2; cy = r.top + r.height / 2;
+      on = true; id = e.pointerId;
+      w.classList.add('grab');
+      try { w.setPointerCapture(id); } catch (err) {}
+      move(e);
+    }
+    function up() {
+      if (!on) return;
+      on = false; id = null;
+      w.classList.remove('grab');
+      paint(0, true);
+      if (handlers.steer) handlers.steer(0);
+    }
+    w.addEventListener('pointerdown', down);
+    w.addEventListener('pointermove', function (e) { if (on && e.pointerId === id) move(e); });
+    w.addEventListener('pointerup', up);
+    w.addEventListener('pointercancel', up);
+    w.addEventListener('lostpointercapture', up);
   }
 
   RR.ui = {
@@ -3023,6 +3106,7 @@ window.RR = window.RR || {};
     barrierPool.forEach(function (o) { o.active = false; o.mesh.visible = false; });
     coinPool.forEach(function (o) { o.active = false; o.mesh.visible = false; });
     lane = 1; lanePos = 0; laneVel = 0; steerVis = 0;
+    wheelAngle = 0; wheelAcc = 0; wheelCool = 0;
     player.position.set(0, 0, 0);
     player.rotation.set(0, 0, 0);
     scoreF = 0; coinsRun = 0; hitsStage = 0;
@@ -3295,6 +3379,18 @@ window.RR = window.RR || {};
     speedTarget = playerSpeed();
     speed += (speedTarget - speed) * Math.min(1, dt * accel);
 
+    /* عجلة القيادة: لفّة صغيرة = ميل بسيط، لفّة كبيرة = انتقال حارة */
+    if (wheelCool > 0) wheelCool = Math.max(0, wheelCool - dt);
+    if (Math.abs(wheelAngle) > 0.16) wheelAcc += wheelAngle * dt * 2.8;
+    else wheelAcc *= Math.max(0, 1 - dt * 7);
+    if (wheelCool <= 0 && Math.abs(wheelAcc) >= 0.5) {
+      const wdir = wheelAcc > 0 ? 1 : -1;
+      const wt = clamp(lane + wdir, 0, 2);
+      if (wt !== lane) { lane = wt; Sound.lane(); }
+      wheelAcc = 0;
+      wheelCool = 0.32;
+    }
+
     /* حركة المسار */
     const tx = LANES[lane];
     const k = laneSpeed();
@@ -3306,7 +3402,7 @@ window.RR = window.RR || {};
     player.position.x = lanePos;
     const lean = clamp(-laneVel * 0.035, -0.09, 0.09);
     player.rotation.z += (lean - player.rotation.z) * Math.min(1, dt * 10);
-    steerVis += (clamp(laneVel * 0.05, -0.35, 0.35) - steerVis) * Math.min(1, dt * 8);
+    steerVis += (clamp(laneVel * 0.05 + wheelAngle * 0.34, -0.5, 0.5) - steerVis) * Math.min(1, dt * 8);
 
     /* العالم */
     const d = speed * dt;
@@ -3488,6 +3584,15 @@ window.RR = window.RR || {};
     RR.ui.flash('shield');
   }
 
+  /* ---------- عجلة القيادة: تحكم تناظري ---------- */
+  let wheelAngle = 0;     // -1 يسار .. 1 يمين
+  let wheelAcc = 0;
+  let wheelCool = 0;
+
+  function setWheel(v) {
+    wheelAngle = clamp(Number(v) || 0, -1, 1);
+  }
+
   const leftBtn = document.getElementById('leftBtn');
   const rightBtn = document.getElementById('rightBtn');
 
@@ -3505,8 +3610,8 @@ window.RR = window.RR || {};
     btn.addEventListener('pointercancel', stop);
     btn.addEventListener('pointerleave', stop);
   }
-  bindHold(leftBtn, -1);
-  bindHold(rightBtn, 1);
+  if (leftBtn) bindHold(leftBtn, -1);
+  if (rightBtn) bindHold(rightBtn, 1);
 
   window.addEventListener('keydown', function (e) {
     const k = e.key;
@@ -3565,6 +3670,7 @@ window.RR = window.RR || {};
   }
 
   RR.ui.bind({
+    steer: setWheel,
     start: startGame,
     openGarage: openGarage,
     closeGarage: closeGarage,
@@ -3656,6 +3762,8 @@ window.RR = window.RR || {};
     get race() { return { active: bot.active, lead: +bot.lead.toFixed(1), pos: bot.lead >= 0 ? 1 : 2, z: +bot.z.toFixed(1), lane: bot.lane, pace: bot.pace }; },
     get challenges() { return challengeData(); },
     setBotPace: function (p) { bot.pace = Number(p) || 0.975; },
+    setSteer: setWheel,
+    get steer() { return +wheelAngle.toFixed(2); },
     resetChallenges: function () { save.ch = {}; saveDirty = true; saveNow(); },
     botWin: function () { return bot.wins; },
     get activeObs() { return carPool.concat(barrierPool).filter(function (o) { return o.active; }).length; },
