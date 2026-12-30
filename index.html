@@ -2198,6 +2198,7 @@ window.RR = window.RR || {};
         el.raceChip.classList.toggle('second', d.race.pos !== 1);
         el.raceLbl.textContent = d.race.pos + '/2';
         el.raceGap.textContent = d.race.gap + 'م';
+        el.raceChip.title = 'الخصم مستوى ' + (d.race.level || 1);
       } else {
         el.raceChip.classList.add('hidden');
       }
@@ -2922,7 +2923,7 @@ window.RR = window.RR || {};
   const BOT_PACE = { easy: 0.9, normal: 0.975, hard: 1.025 };
   const bot = {
     mesh: null, lane: 1, x: 0, z: -2, dist: 0, playerDist: 0, lead: 0,
-    pace: 0.975, changeT: 2, active: false, wins: 0, races: 0
+    pace: 0.975, changeT: 2, active: false, wins: 0, races: 0, level: 1
   };
   (function buildBot() {
     const m = RR.car.build(0x2f7ff0, { detail: true, spoiler: true });
@@ -2961,7 +2962,8 @@ window.RR = window.RR || {};
     bot.x = LANES[bot.lane];
     bot.z = -2;
     bot.dist = 0; bot.playerDist = 0; bot.lead = 0;
-    bot.pace = BOT_PACE[save.difficulty] || 0.975;
+    bot.pace = (BOT_PACE[save.difficulty] || 0.975) + stageIdx * 0.012;
+    bot.level = stageIdx + 1;
     bot.changeT = 1.6 + Math.random();
     bot.active = true;
     bot.mesh.visible = true;
@@ -2975,7 +2977,8 @@ window.RR = window.RR || {};
     bot.playerDist += speed * dt;
     /* مطاردة ناعمة: يسرّع لو متأخر ويخفّف لو متقدم — السباق يفضل قريب */
     const behind = bot.dist - bot.playerDist;
-    const rubber = clamp(-behind / 420, -0.055, 0.055);
+    const rb = 0.055 - Math.min(0.02, stageIdx * 0.005);
+    const rubber = clamp(-behind / 420, -rb, rb);
     const botSpeed = Math.max(6, base * (bot.pace + rubber));
     bot.dist += botSpeed * dt;
     bot.lead = bot.playerDist - bot.dist;
@@ -3094,7 +3097,7 @@ window.RR = window.RR || {};
       score: stageScore(), best: save.best, coins: save.coins,
       stage: stageIdx + 1, stages: STAGES.length, target: cfg.target,
       shield: shieldLeft, speed: Math.round(speed * 3.6), progress: (stageScore() / cfg.target) * 100,
-      race: bot.active ? { pos: bot.lead >= 0 ? 1 : 2, gap: Math.round(Math.abs(bot.lead)) } : null
+      race: bot.active ? { pos: bot.lead >= 0 ? 1 : 2, gap: Math.round(Math.abs(bot.lead)), level: bot.level || 1 } : null
     });
   }
 
@@ -3135,7 +3138,7 @@ window.RR = window.RR || {};
     Sound.resume();
     Sound.engineOn();
     Music.start();
-    RR.ui.toast('المرحلة ' + (stageIdx + 1) + ' — ' + cfg.name, 1600);
+    RR.ui.toast('المرحلة ' + (stageIdx + 1) + ' — ' + cfg.name + ' · الخصم مستوى ' + (stageIdx + 1), 1700);
   }
 
   function startGame() {
@@ -3200,9 +3203,8 @@ window.RR = window.RR || {};
     const raceWin = raceResult();
     const raceEl = document.getElementById('stageRace');
     if (raceEl) {
-      raceEl.textContent = raceWin
-        ? '🏁 فزت بالسباق — فرق ' + Math.round(Math.abs(bot.lead)) + 'م'
-        : '🏁 الخصم سبقك بـ ' + Math.round(Math.abs(bot.lead)) + 'م';
+      raceEl.textContent = (raceWin ? '🏁 فزت بالسباق' : '🏁 الخصم سبقك') +
+        ' — مستوى ' + (stageIdx + 1) + ' · فرق ' + Math.round(Math.abs(bot.lead)) + 'م';
       raceEl.className = 'race-line ' + (raceWin ? 'win' : 'lose');
     }
     bot.active = false;
@@ -3759,7 +3761,7 @@ window.RR = window.RR || {};
     get px() { return +lanePos.toFixed(3); },
     get levels() { return JSON.parse(JSON.stringify(save.levels)); },
     get look() { return JSON.parse(JSON.stringify(save.look)); },
-    get race() { return { active: bot.active, lead: +bot.lead.toFixed(1), pos: bot.lead >= 0 ? 1 : 2, z: +bot.z.toFixed(1), lane: bot.lane, pace: bot.pace }; },
+    get race() { return { active: bot.active, level: bot.level || 1, lead: +bot.lead.toFixed(1), pos: bot.lead >= 0 ? 1 : 2, z: +bot.z.toFixed(1), lane: bot.lane, pace: +bot.pace.toFixed(3) }; },
     get challenges() { return challengeData(); },
     setBotPace: function (p) { bot.pace = Number(p) || 0.975; },
     setSteer: setWheel,
