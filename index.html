@@ -522,8 +522,11 @@ body.screen-open .scrim{opacity:.22}
 .sw:active{transform:scale(.9)}
 .sw.on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.16),0 6px 14px rgba(0,0,0,.35)}
 .sw.on::after{
-  content:"✓";position:absolute;inset:0;display:grid;place-items:center;
-  color:#fff;font-size:17px;font-weight:900;text-shadow:0 1px 5px rgba(0,0,0,.8);
+  content:"";position:absolute;left:50%;top:46%;
+  width:11px;height:6px;margin:-4px 0 0 -6px;
+  border-left:2.4px solid #fff;border-bottom:2.4px solid #fff;
+  transform:rotate(-45deg);
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.75));
 }
 
 .lookrow{
@@ -1164,6 +1167,11 @@ html,body{overscroll-behavior:none}
 /* لمسة فورية: الضغط بيتشاف على طول قبل أي شغل تاني */
 button.tap{transform:scale(.94) !important;filter:brightness(1.18) !important;transition:none !important}
 
+/* أيقونات SVG صغيرة جوه النصوص */
+.gi{vertical-align:-2px;display:inline-block}
+.q-shield .gi,.q-race .gi,.side-item .gi{vertical-align:-1px}
+.newbest .gi{vertical-align:-2px;margin-inline-end:3px}
+
 </style>
 </head>
 <body>
@@ -1223,8 +1231,8 @@ button.tap{transform:scale(.94) !important;filter:brightness(1.18) !important;tr
       <div class="quiet">
         <span class="q-stage">مرحلة <b id="stageLbl">1/5</b></span>
         <span class="q-dist"><b id="distHud">0</b> كم</span>
-        <span class="q-shield hidden" id="shieldChip">🛡 <b id="shieldLbl">0</b></span>
-        <span class="q-race" id="raceChip">🏁 <b id="raceLbl">1/2</b><i id="raceGap">0م</i></span>
+        <span class="q-shield hidden" id="shieldChip"><svg class="gi" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2l5 2v4c0 3-2.2 5-5 6-2.8-1-5-3-5-6V4z"/></svg> <b id="shieldLbl">0</b></span>
+        <span class="q-race" id="raceChip"><svg class="gi" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14V3"/><path d="M4 3.5h7l-1.4 2.5L11 8.5H4"/></svg> <b id="raceLbl">1/2</b><i id="raceGap">0م</i></span>
       </div>
       <div class="spacer"></div>
       <div class="scorebox">
@@ -1233,11 +1241,11 @@ button.tap{transform:scale(.94) !important;filter:brightness(1.18) !important;tr
         <span class="target" id="targetLbl">0</span>
       </div>
       <div class="side">
-        <div class="side-item coins"><span>💵</span><b id="coins">0</b></div>
-        <div class="side-item gold"><span>🪙</span><b id="gold">0</b></div>
+        <div class="side-item coins"><span><svg class="gi" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="12" height="8" rx="1.2"/><circle cx="8" cy="8" r="2.2"/><path d="M4.2 6.2v3.6M11.8 6.2v3.6"/></svg></span><b id="coins">0</b></div>
+        <div class="side-item gold"><span><svg class="gi" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="2.6" opacity=".55"/></svg></span><b id="gold">0</b></div>
         <div class="side-item gems"><span><svg class="ico-gem" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M5 2h6l3 4-6 8-6-8z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M2 6h12M8 2v12" stroke="currentColor" stroke-width=".8" opacity=".55"/></svg></span><b id="gems">0</b></div>
       </div>
-      <button class="icon-btn" id="muteBtn" aria-label="الصوت" type="button">🔊</button>
+      <button class="icon-btn" id="muteBtn" aria-label="الصوت" type="button"><svg class="gi" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2h2.2L8 3.6v8.8L5.2 9.8H3z"/><path d="M10.2 6a2.8 2.8 0 0 1 0 4M11.9 4.4a5 5 0 0 1 0 7.2"/></svg></button>
       <button class="icon-btn" id="pauseBtn" aria-label="إيقاف مؤقت" type="button">⏸</button>
     </div>
 
@@ -1373,7 +1381,7 @@ button.tap{transform:scale(.94) !important;filter:brightness(1.18) !important;tr
       <h2 class="bad">خسرت</h2>
       <div class="big" id="finalScore">0</div>
       <p class="tag" id="overSub"></p>
-      <div class="newbest hidden" id="newBest">🏆 أعلى نتيجة جديدة</div>
+      <div class="newbest hidden" id="newBest"><svg class="gi" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h6v3.5a3 3 0 0 1-6 0z"/><path d="M5 4.2H3.2a1.8 1.8 0 0 0 1.9 1.9M11 4.2h1.8a1.8 1.8 0 0 1-1.9 1.9"/><path d="M8 9.5V11M5.8 13h4.4"/></svg> أعلى نتيجة جديدة</div>
       <div class="actions col">
         <button class="btn primary cta" id="againBtn" type="button">جرّب تاني</button>
         <button class="btn ghost" id="overHomeBtn" type="button">للشاشة الرئيسية</button>
@@ -1394,7 +1402,7 @@ button.tap{transform:scale(.94) !important;filter:brightness(1.18) !important;tr
       </div>
       <p class="race-line" id="stageRace"></p>
       <div class="actions col">
-        <button class="btn primary cta" id="toShopBtn" type="button">⚙ الجاراج وكمّل</button>
+        <button class="btn primary cta" id="toShopBtn" type="button"><svg class="gi" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.4"/><path d="M8 1.8v1.6M8 12.6v1.6M2.2 8h1.6M12.2 8h1.6M3.9 3.9l1.1 1.1M11 11l1.1 1.1M12.1 3.9L11 5M5 11l-1.1 1.1"/></svg> الجاراج وكمّل</button>
       </div>
     </div>
   </section>
@@ -1412,7 +1420,7 @@ button.tap{transform:scale(.94) !important;filter:brightness(1.18) !important;tr
       <p class="race-line" id="winNote"></p>
       <div class="actions col">
         <button class="btn primary cta" id="playAgainBtn" type="button">العب من الأول</button>
-        <button class="btn ghost" id="winGarageBtn" type="button">⚙ الجاراج</button>
+        <button class="btn ghost" id="winGarageBtn" type="button"><svg class="gi" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.4"/><path d="M8 1.8v1.6M8 12.6v1.6M2.2 8h1.6M12.2 8h1.6M3.9 3.9l1.1 1.1M11 11l1.1 1.1M12.1 3.9L11 5M5 11l-1.1 1.1"/></svg> الجاراج</button>
       </div>
     </div>
   </section>
@@ -2468,6 +2476,20 @@ window.RR = window.RR || {};
     }
   }
 
+  /* حوض النافذة: حواف داخلة + عتبة بتنوّر — ده اللي بيدّي عمق للواجهة */
+  function recess(g, x, y, w, h, deep) {
+    const d = deep || 3;
+    g.fillStyle = 'rgba(255,255,255,.10)';
+    g.fillRect(x - d, y - d, w + d * 2, d);          /* عتبة فوق بتنوّر */
+    g.fillStyle = 'rgba(0,0,0,.34)';
+    g.fillRect(x, y, w, d);                           /* ضلّ جوه من فوق */
+    g.fillRect(x, y, d, h);                           /* ضلّ جوه من الجنب */
+    g.fillStyle = 'rgba(255,255,255,.16)';
+    g.fillRect(x - d, y + h, w + d * 2, Math.max(2, d));  /* عتبة تحت */
+    g.fillStyle = 'rgba(0,0,0,.22)';
+    g.fillRect(x - d, y + h + d, w + d * 2, d);       /* ضلّ العتبة على الحيطة */
+  }
+
   function glassFill(g, x, y, w, h) {
     const grd = g.createLinearGradient(x, y, x + w * 0.35, y + h);
     grd.addColorStop(0, '#4a586e');
@@ -2476,10 +2498,20 @@ window.RR = window.RR || {};
     g.fillStyle = grd;
     g.fillRect(x, y, w, h);
     const sk = g.createLinearGradient(x, y, x, y + h * 0.55);
-    sk.addColorStop(0, 'rgba(150,180,225,.30)');
+    sk.addColorStop(0, 'rgba(150,180,225,.34)');
     sk.addColorStop(1, 'rgba(150,180,225,0)');
     g.fillStyle = sk;
     g.fillRect(x, y, w, h * 0.55);
+    /* شرايح عكس السما */
+    const rf = g.createLinearGradient(x, y + h * 0.2, x + w * 0.8, y + h * 0.75);
+    rf.addColorStop(0, 'rgba(210,232,255,.16)');
+    rf.addColorStop(0.45, 'rgba(210,232,255,0)');
+    g.fillStyle = rf;
+    g.fillRect(x, y, w, h);
+    /* القوايم */
+    g.fillStyle = 'rgba(12,16,22,.55)';
+    g.fillRect(x + w * 0.5 - 1, y, 2, h);
+    g.fillRect(x, y + h * 0.42, w, 2);
   }
 
   /* نوع ٠: برج زجاج */
@@ -2503,12 +2535,21 @@ window.RR = window.RR || {};
     g.fillStyle = grd; g.fillRect(0, 0, S, S);
     photoWall(g, S, 'concrete', 0.85);
     noise(g, S, S, 300, 0.06);
-    glassFill(g, S * 0.12, S * 0.10, S * 0.56, S * 0.55);
+    glassFill(g, S * 0.12, S * 0.10, S * 0.56, S * 0.48);
+    recess(g, S * 0.12, S * 0.10, S * 0.56, S * 0.48, 3);
     g.strokeStyle = '#e6e1d6'; g.lineWidth = 3;
-    g.strokeRect(S * 0.12, S * 0.10, S * 0.56, S * 0.55);
-    g.fillStyle = '#efe9dc'; g.fillRect(S * 0.09, S * 0.65, S * 0.62, 5);
-    g.fillStyle = 'rgba(70,74,84,.85)';
-    for (let x = S * 0.06; x < S * 0.99; x += S * 0.055) g.fillRect(x, S * 0.70, 4, S * 0.20);
+    g.strokeRect(S * 0.12, S * 0.10, S * 0.56, S * 0.48);
+    /* شرفة بارزة: بلاطة + ضلّ تحتها + درابزين */
+    g.fillStyle = 'rgba(0,0,0,.30)';
+    g.fillRect(S * 0.06, S * 0.62, S * 0.88, S * 0.05);
+    g.fillStyle = '#efe9dc';
+    g.fillRect(S * 0.05, S * 0.585, S * 0.90, S * 0.045);
+    g.fillStyle = 'rgba(255,255,255,.35)';
+    g.fillRect(S * 0.05, S * 0.585, S * 0.90, 2);
+    g.fillStyle = 'rgba(58,62,72,.9)';
+    for (let x = S * 0.07; x < S * 0.95; x += S * 0.05) g.fillRect(x, S * 0.63, 3, S * 0.075);
+    g.fillStyle = 'rgba(70,74,84,.95)';
+    g.fillRect(S * 0.05, S * 0.705, S * 0.90, 4);
     g.fillStyle = '#d9d3c6'; g.fillRect(0, S * 0.88, S, S * 0.08);
     g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(0, S * 0.96, S, S * 0.04);
   }
@@ -2523,16 +2564,37 @@ window.RR = window.RR || {};
     g.fillStyle = '#8f7358'; g.fillRect(0, S * 0.03, S, 6);
     g.fillStyle = '#e0c8ab'; g.fillRect(0, S * 0.03 + 6, S, 4);
     for (const x0 of [S * 0.09, S * 0.56]) {
-      glassFill(g, x0, S * 0.18, S * 0.32, S * 0.44);
+      const wW = S * 0.32, wH = S * 0.42, y0 = S * 0.20;
+      glassFill(g, x0, y0, wW, wH);
+      recess(g, x0, y0, wW, wH, 4);
+      /* قوس فوق الشباك */
+      g.beginPath();
+      g.arc(x0 + wW / 2, y0, wW / 2, Math.PI, 0);
+      g.fillStyle = 'rgba(20,24,30,.75)';
+      g.fill();
+      g.strokeStyle = '#6d5641'; g.lineWidth = 4;
+      g.beginPath();
+      g.arc(x0 + wW / 2, y0, wW / 2, Math.PI, 0);
+      g.stroke();
+      /* قوايم + شيش */
       g.strokeStyle = '#6d5641'; g.lineWidth = 5;
-      g.strokeRect(x0, S * 0.18, S * 0.32, S * 0.44);
-      g.fillStyle = '#7a6248';
-      g.fillRect(x0 - S * 0.05, S * 0.18, S * 0.05, S * 0.44);
-      g.fillRect(x0 + S * 0.32, S * 0.18, S * 0.05, S * 0.44);
-      g.fillStyle = '#e6d2b6'; g.fillRect(x0 - S * 0.02, S * 0.62, S * 0.36, 6);
+      g.strokeRect(x0, y0, wW, wH);
+      g.fillStyle = 'rgba(120,96,70,.55)';
+      for (let i = 1; i < 5; i++) g.fillRect(x0, y0 + (wH / 5) * i, wW, 2);
+      /* شبابيك مقفولة على الجنبين */
+      g.fillStyle = 'rgba(90,72,54,.9)';
+      g.fillRect(x0 - S * 0.05, y0, S * 0.05, wH);
+      g.fillRect(x0 + wW, y0, S * 0.05, wH);
+      g.fillStyle = 'rgba(255,255,255,.10)';
+      g.fillRect(x0 - S * 0.05, y0, S * 0.05, 2);
     }
+    /* كورنيش علوي بضلّ */
+    g.fillStyle = '#8f7358'; g.fillRect(0, S * 0.075, S, S * 0.03);
+    g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, S * 0.075, S, 2);
+    g.fillStyle = 'rgba(0,0,0,.20)'; g.fillRect(0, S * 0.105, S, S * 0.02);
     g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(0, S * 0.74, S, S * 0.26);
     g.fillStyle = '#b0946f'; g.fillRect(0, S * 0.76, S, 3);
+    g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(0, S * 0.76, S, 2);
   }
 
   /* نوع ٣: دور أرضي محلات */
@@ -2544,12 +2606,27 @@ window.RR = window.RR || {};
     g.fillStyle = sign; g.fillRect(0, S * 0.06, S, S * 0.24);
     g.fillStyle = 'rgba(255,255,255,.5)';
     for (let i = 0; i < 4; i++) g.fillRect(S * (0.08 + i * 0.22), S * 0.15, S * 0.13, S * 0.07);
-    glassFill(g, S * 0.05, S * 0.34, S * 0.9, S * 0.52);
+    glassFill(g, S * 0.05, S * 0.36, S * 0.9, S * 0.46);
+    recess(g, S * 0.05, S * 0.36, S * 0.9, S * 0.46, 4);
     g.fillStyle = 'rgba(20,24,30,.9)';
-    g.fillRect(S * 0.05, S * 0.34, 5, S * 0.52);
-    g.fillRect(S * 0.5, S * 0.34, 5, S * 0.52);
-    g.fillRect(S * 0.95 - 5, S * 0.34, 5, S * 0.52);
-    g.fillStyle = '#2a2f38'; g.fillRect(0, S * 0.86, S, S * 0.14);
+    g.fillRect(S * 0.05, S * 0.36, 5, S * 0.46);
+    g.fillRect(S * 0.5, S * 0.36, 5, S * 0.46);
+    g.fillRect(S * 0.95 - 5, S * 0.36, 5, S * 0.46);
+    /* مظلة مخططة فوق الواجهة */
+    for (let i = 0; i < 8; i++) {
+      g.fillStyle = i % 2 ? '#c9cdd6' : sign;
+      g.fillRect(S * (0.02 + i * 0.12), S * 0.305, S * 0.12, S * 0.055);
+    }
+    g.fillStyle = 'rgba(0,0,0,.30)';
+    g.fillRect(S * 0.02, S * 0.36, S * 0.96, S * 0.022);
+    /* باب + درجة */
+    g.fillStyle = 'rgba(28,32,40,.95)';
+    g.fillRect(S * 0.72, S * 0.52, S * 0.17, S * 0.30);
+    g.fillStyle = 'rgba(255,255,255,.14)';
+    g.fillRect(S * 0.72, S * 0.52, S * 0.17, 2);
+    g.fillStyle = '#b9bcc4'; g.fillRect(S * 0.70, S * 0.82, S * 0.21, S * 0.03);
+    g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, S * 0.85, S, S * 0.02);
+    g.fillStyle = '#2a2f38'; g.fillRect(0, S * 0.87, S, S * 0.13);
   }
 
   /* عمود ٨: السطح */
@@ -2563,6 +2640,9 @@ window.RR = window.RR || {};
     }
     g.strokeStyle = 'rgba(20,22,26,.5)'; g.lineWidth = 4;
     g.strokeRect(2, 2, S - 4, S - 4);
+    /* طنف السطح بارز وبيرمي ضلّ جوه */
+    g.fillStyle = 'rgba(255,255,255,.10)'; g.fillRect(0, 0, S, 5);
+    g.fillStyle = 'rgba(0,0,0,.30)'; g.fillRect(0, 5, S, 7);
   }
 
   /* نسخة مضيئة: بتفتح النوافذ بس */
@@ -3369,6 +3449,103 @@ window.RR = window.RR || {};
     return t;
   }
 
+  /* ---------- تفاصيل سطح الطريق: رقع، لحامات قطران، بالوعات، أثر كاوتش ---------- */
+  function roadDetailTexture() {
+    const W = 512, H = 1024;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d');
+
+    /* أثر الكاوتش في كل حارة: بندين خفيفين على كل جانب من مركز الحارة */
+    const lane = W / 3;
+    for (let l = 0; l < 3; l++) {
+      const cx = lane * (l + 0.5);
+      for (const off of [-lane * 0.20, lane * 0.20]) {
+        const grd = g.createLinearGradient(cx + off - 26, 0, cx + off + 26, 0);
+        grd.addColorStop(0, 'rgba(0,0,0,0)');
+        grd.addColorStop(0.5, 'rgba(0,0,0,.16)');
+        grd.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = grd;
+        g.fillRect(cx + off - 26, 0, 52, H);
+      }
+    }
+
+    /* رقع إصلاح */
+    for (let i = 0; i < 7; i++) {
+      const w = 60 + Math.random() * 120, h = 40 + Math.random() * 110;
+      const x = Math.random() * (W - w), y = Math.random() * (H - h);
+      g.fillStyle = 'rgba(14,16,20,.42)';
+      g.fillRect(x, y, w, h);
+      g.strokeStyle = 'rgba(0,0,0,.55)';
+      g.lineWidth = 3;
+      g.strokeRect(x, y, w, h);
+      g.strokeStyle = 'rgba(255,255,255,.05)';
+      g.lineWidth = 1.5;
+      g.strokeRect(x + 3, y + 3, w - 6, h - 6);
+    }
+
+    /* لحامات قطران طويلة */
+    g.lineCap = 'round';
+    for (let i = 0; i < 4; i++) {
+      let x = 30 + Math.random() * (W - 60);
+      g.beginPath();
+      g.moveTo(x, 0);
+      for (let y = 0; y < H; y += 90) {
+        x += (Math.random() - 0.5) * 34;
+        g.lineTo(Math.max(8, Math.min(W - 8, x)), y);
+      }
+      g.strokeStyle = 'rgba(6,8,10,.5)';
+      g.lineWidth = 4 + Math.random() * 3;
+      g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,.05)';
+      g.lineWidth = 1.2;
+      g.stroke();
+    }
+
+    /* بالوعات */
+    for (let i = 0; i < 3; i++) {
+      const cx = lane * (Math.floor(Math.random() * 3) + 0.5) + (Math.random() - 0.5) * 60;
+      const cy = 120 + Math.random() * (H - 240);
+      const r = 16;
+      g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2);
+      g.fillStyle = 'rgba(10,12,16,.75)'; g.fill();
+      g.strokeStyle = 'rgba(150,158,170,.35)'; g.lineWidth = 2; g.stroke();
+      g.beginPath(); g.arc(cx, cy, r - 5, 0, Math.PI * 2);
+      g.strokeStyle = 'rgba(120,128,140,.22)'; g.lineWidth = 1.5; g.stroke();
+      g.strokeStyle = 'rgba(120,128,140,.20)';
+      g.lineWidth = 1;
+      for (let k = -2; k <= 2; k++) {
+        g.beginPath(); g.moveTo(cx - r + 3, cy + k * 5); g.lineTo(cx + r - 3, cy + k * 5); g.stroke();
+      }
+    }
+
+    /* شقوق شعرية */
+    g.strokeStyle = 'rgba(0,0,0,.30)';
+    for (let i = 0; i < 9; i++) {
+      let x = Math.random() * W, y = Math.random() * H;
+      g.lineWidth = 0.8 + Math.random();
+      g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 5; k++) { x += (Math.random() - 0.5) * 40; y += 10 + Math.random() * 26; g.lineTo(x, y); }
+      g.stroke();
+    }
+
+    /* ظلّ الرصيف على حافتي الأسفلت */
+    for (const side of [0, 1]) {
+      const grd = g.createLinearGradient(side ? W - 34 : 0, 0, side ? W : 34, 0);
+      grd.addColorStop(0, 'rgba(0,0,0,.40)');
+      grd.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = grd;
+      g.fillRect(side ? W - 34 : 0, 0, 34, H);
+    }
+
+    const t = new T.CanvasTexture(c);
+    t.colorSpace = T.SRGBColorSpace;
+    t.wrapS = t.wrapT = T.RepeatWrapping;
+    t.repeat.set(1, 8);
+    t.anisotropy = 4;
+    return t;
+  }
+
   /* ---------- نسيج العمارات ---------- */
   function buildingTexture() {
     const c = document.createElement('canvas');
@@ -3565,6 +3742,21 @@ window.RR = window.RR || {};
     road.position.set(0, 0, -150);
     road.receiveShadow = true;
     scene.add(road);
+
+    /* طبقة تفاصيل فوق الأسفلت: رقع ولحامات وبالوعات وأثر كاوتش.
+       درو كول واحد بس، وبتتحرك مع العالم عشان تفضل ملزوقة في الأرض. */
+    const roadDetailTex = roadDetailTexture();
+    const roadDetailMat = new T.MeshStandardMaterial({
+      map: roadDetailTex, transparent: true, depthWrite: false,
+      roughness: 0.92, metalness: 0.0, opacity: 0.95
+    });
+    const roadDetail = new T.Mesh(new T.PlaneGeometry(ROAD_W, ROAD_LEN), roadDetailMat);
+    roadDetail.rotation.x = -Math.PI / 2;
+    roadDetail.position.set(0, 0.004, -150);
+    roadDetail.renderOrder = 1;
+    roadDetail.receiveShadow = false;
+    scene.add(roadDetail);
+    const detailTileLen = ROAD_LEN / 8;
 
     /* أكتاف الطريق */
     const shoulderMat = new T.MeshLambertMaterial({ color: 0x39445c });
@@ -3763,6 +3955,7 @@ window.RR = window.RR || {};
 
     function scrollWorld(d, dt) {
       dashes.position.z = (dashes.position.z + d) % DASH_GAP;
+      roadDetailTex.offset.y = (roadDetailTex.offset.y - d / detailTileLen) % 1;
 
       if (city) city.scroll(d);
 
@@ -3909,6 +4102,9 @@ window.RR = window.RR || {};
 (function (RR) {
   'use strict';
 
+  const CHECKSVG = '<svg class="gi" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 8.4l3 3 6.2-6.6"/></svg>';
+  const MUTESVG = window.__MUTESVG = '<svg class="gi" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2h2.2L8 3.6v8.8L5.2 9.8H3z"/><path d="M10.6 6.2l3 3M13.6 6.2l-3 3"/></svg>';
+  const SOUNDSVG = window.__SOUNDSVG = '<svg class="gi" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2h2.2L8 3.6v8.8L5.2 9.8H3z"/><path d="M10.2 6a2.8 2.8 0 0 1 0 4M11.9 4.4a5 5 0 0 1 0 7.2"/></svg>';
   const GEMSVG = '<svg class="ico-gem" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M5 2h6l3 4-6 8-6-8z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M2 6h12M8 2v12" stroke="currentColor" stroke-width=".8" opacity=".55"/></svg>';
   const $ = function (id) { return document.getElementById(id); };
 
@@ -4033,7 +4229,7 @@ window.RR = window.RR || {};
     set('ratingLbl', d.rating || 0);
     const evN = document.getElementById('eventsN');
     if (evN) {
-      evN.textContent = d.eventReady ? '1' : '✓';
+      evN.textContent = d.eventReady ? '1' : 'تم';
       evN.classList.toggle('done', !d.eventReady);
     }
     set('speedNow', d.speedMax || 0);
@@ -4051,7 +4247,7 @@ window.RR = window.RR || {};
           const pct = Math.max(0, Math.min(100, Math.round((c.value / c.goal) * 100)));
           mh += '<div class="ch' + (c.done ? ' done' : '') + '">' +
             '<span class="ch-name">' + c.name + '</span>' +
-            '<span class="ch-val">' + (c.done ? '✓ +٢ '+GEMSVG : c.value + '/' + c.goal) + '</span>' +
+            '<span class="ch-val">' + (c.done ? CHECKSVG + ' +٢ ' + GEMSVG : c.value + '/' + c.goal) + '</span>' +
             '<span class="ch-bar"><i style="width:' + pct + '%"></i></span></div>';
         }
         mb.innerHTML = mh;
@@ -4096,7 +4292,7 @@ window.RR = window.RR || {};
         const pct = Math.max(0, Math.min(100, Math.round((c.value / c.goal) * 100)));
         html += '<div class="ch' + (c.done ? ' done' : '') + '">' +
           '<span class="ch-name">' + c.name + '</span>' +
-          '<span class="ch-val">' + (c.done ? '✓' : c.value + '/' + c.goal) + '</span>' +
+          '<span class="ch-val">' + (c.done ? CHECKSVG : c.value + '/' + c.goal) + '</span>' +
           '<span class="ch-bar"><i style="width:' + pct + '%"></i></span></div>';
       }
       html += '</div>';
@@ -4158,7 +4354,7 @@ window.RR = window.RR || {};
               '<button class="buy' + (maxed ? ' max' : '') + '" data-buy="' + u.key + '" type="button"' +
                 ' aria-label="' + (maxed ? u.name + ' — خلصت كل القطع' : 'اشتري ' + nextPart.f + ' بـ ' + price + ' عملة') + '"' +
                 (maxed || !afford ? ' disabled' : '') + '>' +
-                (maxed ? '✔' : '<span class="coin-dot"></span>' + price) + '</button>' +
+                (maxed ? CHECKSVG : '<span class="coin-dot"></span>' + price) + '</button>' +
             '</div>' +
             '<div class="ladder">' + ladder + '</div>' +
             '<div class="buytxt">' + (maxed ? 'كل القطع اتجابت — أقصى حاجة' : 'القطعة الجاية: <b>' + nextPart.f + '</b>') + '</div>' +
@@ -4214,6 +4410,9 @@ window.RR = window.RR || {};
     $('resumeBtn').addEventListener('click', handlers.resume);
     $('restartBtn').addEventListener('click', handlers.restart);
     $('quitBtn').addEventListener('click', handlers.quit);
+    /* زر تعزيز على شاشة البداية كان مش مربوط بأي حاجة خالص */
+    const bb = $('boostBtn');
+    if (bb) bb.addEventListener('click', function () { if (handlers.openGarage) handlers.openGarage('start'); });
     /* زر رجوع المهام كان مستني الهاندلر المفوّض على شاشة البداية،
        والشاشة دي برّه شاشة البداية فالكليك ماكانش بيوصلها */
     const mc = $('missionsClose');
@@ -4228,7 +4427,7 @@ window.RR = window.RR || {};
     if (nb) nb.addEventListener('click', handlers.nitro);
     $('muteBtn').addEventListener('click', function () {
       const m = handlers.toggleMute();
-      $('muteBtn').textContent = m ? '🔇' : '🔊';
+      $('muteBtn').innerHTML = m ? MUTESVG : SOUNDSVG;
     });
 
     const seg = $('diffSeg');
@@ -4951,7 +5150,7 @@ window.RR = window.RR || {};
     if (!eventAvailable()) { RR.ui.toast('حدث النهاردة خلص — استنى بكرة', 2000); return; }
     if (state !== 'ready') return;
     eventRun = true;
-    RR.ui.toast('⚡ حدث اليوم: ذهب مضاعف — خلّص المرحلة', 2400);
+    RR.ui.toast('حدث اليوم: ذهب مضاعف — خلّص المرحلة', 2400);
     startGame();
   }
 
@@ -4986,7 +5185,7 @@ window.RR = window.RR || {};
         const c = chOf(done[i]);
         save.gems += 2;
         saveDirty = true;
-        RR.ui.toast('✅ تحدي خلص: ' + c.name + ' +2 ', 2200);
+        RR.ui.toast('تحدي خلص: ' + c.name + ' +2 ', 2200);
         Sound.buy();
       }
     }
@@ -5046,7 +5245,12 @@ window.RR = window.RR || {};
   /* ============================================================
      ٨) HUD
      ============================================================ */
+  let hudLastPush = 0;
   function pushHud() {
+    /* الـHUD كان بيتكتب في الـDOM ٦٠ مرة في الثانية — عشر مرات كفاية */
+    const nowMs = performance.now();
+    if (nowMs - hudLastPush < 90) return;
+    hudLastPush = nowMs;
     RR.ui.setHud({
       score: stageScore(), best: save.best, coins: save.coins,
       stage: stageIdx + 1, stages: STAGES.length, target: cfg.target,
@@ -5165,11 +5369,11 @@ window.RR = window.RR || {};
     document.getElementById('stageBonus').textContent = '+' + bonus + ' (' + REWARD_NAME[save.difficulty] + ')';
     document.getElementById('stageBonus').title = 'مكافأة المرحلة على مستوى ' + REWARD_NAME[save.difficulty];
     document.getElementById('stageKicker').textContent = last ? 'FINAL STAGE CLEAR' : 'STAGE CLEAR';
-    document.getElementById('toShopBtn').textContent = last ? '★ شوف النهاية' : '⚙ الجاراج وكمّل';
+    document.getElementById('toShopBtn').textContent = last ? 'شوف النهاية' : 'الجاراج وكمّل';
     const raceWin = raceResult();
     const raceEl = document.getElementById('stageRace');
     if (raceEl) {
-      raceEl.textContent = (raceWin ? '🏁 فزت بالسباق' : '🏁 الخصم سبقك') +
+      raceEl.textContent = (raceWin ? 'فزت بالسباق' : 'الخصم سبقك') +
         ' — مستوى ' + (stageIdx + 1) + ' · فرق ' + Math.round(Math.abs(bot.lead)) + 'م';
       raceEl.className = 'race-line ' + (raceWin ? 'win' : 'lose');
     }
@@ -5811,7 +6015,7 @@ window.RR = window.RR || {};
     toggleLook: toggleLook
   });
 
-  document.getElementById('muteBtn').textContent = Sound.muted ? '🔇' : '🔊';
+  document.getElementById('muteBtn').innerHTML = Sound.muted ? window.__MUTESVG : window.__SOUNDSVG;
 
   /* ============================================================
      ١٧) التشغيل
@@ -6792,7 +6996,8 @@ window.RR = window.RR || {};
       } else if (fms > 30 && q.tier === 1) {
         q.tier = 0;
         if (world.sun) world.sun.castShadow = false;
-        envOn = false; scene.environment = null;
+        /* بنسيب انعكاس البيئة شغال: تكلفته صفر تقريباً (لوك-أب في الشيدر
+           مش رندر باس)، ومن غيره الدهان الأحمر بيرجع وردي في النور */
         q.drops++; q.since = secs();
       } else if (fms > 44 && q.tier === 0 && renderer.getPixelRatio() > 0.76) {
         setPixelRatio(0.75);
@@ -6852,9 +7057,18 @@ window.RR = window.RR || {};
       compMat.uniforms.tBloom.value = rtA.texture;
       blit(compMat, null);
     } else {
+      /* من غير بلوم كنا بنرسم على الشاشة على طول، وده كان بيغيّر مسار
+         الألوان كله: الأحمر كان بيرجع وردي على الأجهزة الضعيفة.
+         دلوقتي بنمر بنفس مسار الكومبوزيت، بس بقوة بلوم صفر. */
+      resizeRT();
+      renderer.setRenderTarget(rtScene);
       origRender(sc, cam);
       q.calls = renderer.info.render.calls;
       q.tris = renderer.info.render.triangles;
+      compMat.uniforms.tDiffuse.value = rtScene.texture;
+      compMat.uniforms.tBloom.value = rtScene.texture;
+      compMat.uniforms.strength.value = 0;
+      blit(compMat, null);
     }
 
     afterFrame();
