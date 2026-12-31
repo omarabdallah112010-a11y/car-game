@@ -1,0 +1,129 @@
+name: Add offline city driving layer
+
+on:
+  push:
+    paths:
+      - ".github/workflows/add-offline-city.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch-game:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Add local city scene to the single HTML game
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("index.html")
+          s = p.read_text(encoding="utf-8")
+          marker = "</body>"
+          tag = "<!-- RR_CITY_DRIVE_V1: offline city driving layer -->"
+          if tag in s:
+              print("City layer already installed; no changes needed.")
+          elif marker not in s:
+              raise SystemExit("Could not find </body>; refusing to patch.")
+          else:
+              code = r"""
+          <script>
+          (function(){
+            'use strict';
+            function boot(){
+              if(!window.THREE || !window.RR || !window.RR.game || !window.__game) return false;
+              const T=window.THREE, G=window.RR.game, scene=G.scene;
+              if(!scene || !G.player || !G.camera) return false;
+              const root=new T.Group(); root.name='RR_Offline_City'; root.visible=false; scene.add(root);
+              let seed=20261231;
+              function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+              const palette=[0x27364b,0x35465b,0x48566a,0x596477,0x263b50,0x5b5148,0x394b59];
+              const count=84, geo=new T.BoxGeometry(1,1,1);
+              const mat=new T.MeshStandardMaterial({roughness:.88,metalness:.06,vertexColors:true});
+              const mesh=new T.InstancedMesh(geo,mat,count); mesh.frustumCulled=false; root.add(mesh);
+              const items=[], dummy=new T.Object3D();
+              for(let i=0;i<count;i++){
+                const side=i%2?1:-1, row=Math.floor(i/2);
+                const x=side*(13+rnd()*20), z=48-row*7.2;
+                const w=4+rnd()*5.5, h=8+rnd()*27, d=5+rnd()*5;
+                items.push({x,z,w,h,d});
+                dummy.position.set(x,h/2-.05,z); dummy.scale.set(w,h,d); dummy.updateMatrix();
+                mesh.setMatrixAt(i,dummy.matrix);
+                const c=new T.Color(palette[Math.floor(rnd()*palette.length)]); c.multiplyScalar(.82+rnd()*.32); mesh.setColorAt(i,c);
+              }
+              mesh.instanceMatrix.needsUpdate=true;
+              if(mesh.instanceColor) mesh.instanceColor.needsUpdate=true;
+              const lamps=new T.Group(); root.add(lamps);
+              const poleMat=new T.MeshStandardMaterial({color:0x263243,metalness:.65,roughness:.5});
+              const glowMat=new T.MeshBasicMaterial({color:0xffd99a});
+              for(let i=0;i<12;i++){
+                const side=i%2?1:-1, z=38-Math.floor(i/2)*28, x=side*9.3;
+                const pole=new T.Mesh(new T.CylinderGeometry(.055,.08,4.2,6),poleMat);
+                pole.position.set(x,2.1,z); lamps.add(pole);
+                const arm=new T.Mesh(new T.BoxGeometry(.8,.07,.07),poleMat);
+                arm.position.set(x-side*.35,4.12,z); lamps.add(arm);
+                const glow=new T.Mesh(new T.SphereGeometry(.16,8,6),glowMat);
+                glow.position.set(x-side*.68,4.08,z); lamps.add(glow);
+              }
+              const btn=document.createElement('button');
+              btn.id='cityDriveBtn'; btn.type='button'; btn.className='race-btn';
+              btn.textContent='جرّب شوارع المدينة'; btn.style.marginTop='8px';
+              btn.style.background='linear-gradient(180deg,#39c8e8,#087ba8)';
+              btn.style.color='#04121b'; btn.style.border='1px solid rgba(120,235,255,.55)';
+              btn.style.boxShadow='0 12px 26px rgba(0,170,220,.25)';
+              const start=document.getElementById('startBtn');
+              if(start && start.parentNode && !document.getElementById('cityDriveBtn')) start.parentNode.insertBefore(btn,start);
+              let active=false;
+              btn.addEventListener('click',function(){
+                active=true; root.visible=true;
+                if(start) start.click();
+                if(window.RR.ui && window.RR.ui.toast) window.RR.ui.toast('قيادة تجريبية داخل شوارع المدينة',1800);
+              });
+              let last=performance.now();
+              function frame(now){
+                requestAnimationFrame(frame);
+                const dt=Math.min(.08,Math.max(0,(now-last)/1000)); last=now;
+                const state=window.__game && window.__game.state;
+                const running=active && state==='playing'; root.visible=running;
+                if(!running) return;
+                const speed=Math.max(0,Number(window.__game.speed)||0), travel=speed*dt;
+                for(let i=0;i<items.length;i++){
+                  const it=items[i]; it.z+=travel;
+                  if(it.z>58) it.z-=302.4;
+                  dummy.position.set(it.x,it.h/2-.05,it.z);
+                  dummy.scale.set(it.w,it.h,it.d); dummy.updateMatrix(); mesh.setMatrixAt(i,dummy.matrix);
+                }
+                mesh.instanceMatrix.needsUpdate=true;
+                for(let i=0;i<lamps.children.length;i++){
+                  const o=lamps.children[i]; o.position.z+=travel;
+                  if(o.position.z>58) o.position.z-=168;
+                }
+              }
+              requestAnimationFrame(frame);
+              window.__cityDrive={enabled:true,get active(){return active;},buildings:count,offline:true};
+              return true;
+            }
+            let tries=0;
+            const timer=setInterval(function(){tries++;if(boot()||tries>100)clearInterval(timer);},100);
+          })();
+          </script>
+          """
+              s = s.replace(marker, tag + "\n" + code + "\n" + marker, 1)
+              p.write_text(s, encoding="utf-8")
+          PY
+      - name: Commit patched game
+        run: |
+          if git diff --quiet -- index.html; then
+            echo "No patch required."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Add offline city driving layer"
+          git push origin HEAD:main
