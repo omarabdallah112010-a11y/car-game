@@ -127,3 +127,5 @@ jobs:
           git add index.html
           git commit -m "Add offline city driving layer"
           git push origin HEAD:main
+
+# Trigger verification after initial workflow installation.
