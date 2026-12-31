@@ -4358,7 +4358,7 @@ window.RR = window.RR || {};
       statName: 'خبطات محتملة', per: 1, unit: '',
       parts: [{ f: 'بدون تدعيم', s: 'بدون' }, { f: 'هيكل مقوّى', s: 'مقوّى' }, { f: 'دروع جانبية', s: 'دروع' }, { f: 'هيكل مصفّح', s: 'مصفّح' }],
       desc: 'بيحمل لك خبطة في كل مرحلة.' },
-    { key: 'income', name: 'الدخل', icon: '<svg viewBox="0 0 88 56" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="Gincome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".20"/><stop offset=".5" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient><pattern id="Hincome" width="3.6" height="3.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3.6" stroke="currentColor" stroke-width=".6" stroke-opacity=".38"/></pattern></defs><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 38c0-4 8-7 18-7s18 3 18 7v5c0 4-8 7-18 7s-18-3-18-7z" fill="url(#G0)"/><path d="M22 43c0 4 8 7 18 7s18-3 18-7" stroke-opacity=".9"/><path d="M22 38c0 4 8 7 18 7s18-3 18-7" stroke-opacity=".9"/><path d="M26 32c0-4 6-6 14-6s14 2 14 6v3" fill="currentColor" fill-opacity=".10" stroke-opacity=".7"/><path d="M40 26c-8 0-14 2-14 6s6 6 14 6 14-2 14-6-6-6-14-6" fill="currentColor" fill-opacity=".14"/><circle cx="40" cy="32" r="6.5" fill="none" stroke-opacity=".8"/><path d="M40 28.5v7M37.6 30.4h4.2a1.6 1.6 0 0 1 0 3.2h-3.4a1.6 1.6 0 0 0 0 3.2h4.2" stroke-opacity=".9"/><path d="M64 22h12v12H64z" fill="url(#H0)" stroke-opacity=".55"/><path d="M14 22h10M14 26h10M14 30h6" stroke-opacity=".35"/></g></svg>', max: 4, cost: [10, 22, 40, 70], cur: 'gold',
+    { key: 'income', name: 'الدخل', icon: '<svg viewBox="0 0 88 56" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="Gincome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient><pattern id="Hincome" width="3.4" height="3.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3.4" stroke="currentColor" stroke-width=".6" stroke-opacity=".40"/></pattern></defs><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 36h30v8c0 2.6-6.7 4.6-15 4.6S19 46.6 19 44z" fill="url(#H0)" stroke-opacity=".85"/><path d="M19 32h30v4c0 2.6-6.7 4.6-15 4.6S19 38.6 19 36z" fill="url(#G0)"/><path d="M19 32c0-2.6 6.7-4.6 15-4.6S49 29.4 49 32s-6.7 4.6-15 4.6S19 34.6 19 32z" fill="currentColor" fill-opacity=".16"/><path d="M19 32c0 2.6 6.7 4.6 15 4.6S49 34.6 49 32" stroke-opacity=".95"/><path d="M19 36c0 2.6 6.7 4.6 15 4.6S49 38.6 49 36" stroke-opacity=".7"/><path d="M19 40c0 2.6 6.7 4.6 15 4.6S49 42.6 49 40" stroke-opacity=".55"/><ellipse cx="34" cy="32" rx="10.4" ry="3.2" fill="none" stroke-opacity=".55"/><path d="M34 29.6v5M31.6 30.9h3.6a1.4 1.4 0 0 1 0 2.8h-3.2a1.4 1.4 0 0 0 0 2.8h3.8" stroke-opacity=".85"/><ellipse cx="63" cy="36" rx="5.4" ry="10.4" transform="rotate(24 63 36)" fill="url(#G0)"/><ellipse cx="63" cy="36" rx="5.4" ry="10.4" transform="rotate(24 63 36)" fill="none" stroke-opacity=".95"/><ellipse cx="63" cy="36" rx="2.6" ry="6.4" transform="rotate(24 63 36)" fill="none" stroke-opacity=".55"/><path d="M59.4 42.4l-1.2 2.2" stroke-opacity=".7"/><path d="M12 24h12M12 28h8" stroke-opacity=".30"/></g></svg>', max: 4, cost: [10, 22, 40, 70], cur: 'gold',
       statName: 'كاش لكل ١٠٠م', per: 1, unit: '',
       parts: [{ f: 'بدون دخل', s: 'بدون' }, { f: 'راعي صغير', s: 'راعي' }, { f: 'عقد رعاية', s: 'عقد' }, { f: 'شركة', s: 'شركة' }, { f: 'إمبراطورية', s: 'إمبراطورية' }],
       desc: 'دخل تلقائي بيزيد مع كل متر بتقطعه.' },
@@ -5929,7 +5929,13 @@ window.RR = window.RR || {};
   /* ============================================================
      ١) الجودة — بتبدأ كاملة وتنزل لو الفريم بطيء
      ============================================================ */
-  const q = { tier: 2, bloom: true, frameMs: 16.7, since: secs(), lock: false, drops: 0, pose: null, trace: null };
+  const q = { tier: 2, bloom: true, frameMs: 16.7, since: secs(), lock: false, drops: 0, pose: null, trace: null, hist: [] };
+
+  function setPixelRatio(v) {
+    if (Math.abs(renderer.getPixelRatio() - v) < 0.01) return;
+    renderer.setPixelRatio(v);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  }
 
   if (renderer.getPixelRatio() > (isTouch ? 1.75 : 2)) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouch ? 1.75 : 2));
@@ -6760,20 +6766,29 @@ window.RR = window.RR || {};
     compMat.uniforms.strength.value = 0.46 + (nitroT > 0 ? 0.30 : 0) + night * 0.14;
 
     /* ---- قياس الأداء وتهبيط الجودة ---- */
-    q.frameMs += (dt * 1000 - q.frameMs) * 0.06;
-    if (!q.lock && secs() - startT > 3 && secs() - q.since > 1.6) {
-      const fps = 1000 / q.frameMs;
-      if (fps < 42 && q.tier === 2) { q.tier = 1; q.bloom = false; q.drops++; q.since = secs(); }
-      else if (fps < 34 && q.tier === 1) {
-        q.tier = 0; q.drops++; q.since = secs();
+    /* قياس الفريمات الحقيقية: آخر ٨ فريمات، والقرار في نص ثانية تقريباً.
+       المتوسط الناعم القديم كان بياخد ثواني عشان يلاحظ جهاز بطيء. */
+    q.hist.push(dt * 1000);
+    if (q.hist.length > 8) q.hist.shift();
+    let fsum = 0;
+    for (let hi = 0; hi < q.hist.length; hi++) fsum += q.hist[hi];
+    q.frameMs = q.hist.length ? fsum / q.hist.length : 16.7;
+    if (!q.lock && q.hist.length >= 8 && secs() - q.since > 0.45) {
+      const fms = q.frameMs;
+      if (fms > 22 && q.tier === 2) {
+        /* أول خطوة لازم تعمل الفرق: ريزوليوشن + بلوم مع بعض */
+        q.tier = 1; q.bloom = false;
+        setPixelRatio(1.0);
+        q.drops++; q.since = secs();
+      } else if (fms > 30 && q.tier === 1) {
+        q.tier = 0;
         if (world.sun) world.sun.castShadow = false;
-        envOn = false; scene.environment = null;   /* البيئة أول حاجة تتشال على الأجهزة الضعيفة */
-      }
-      else if (fps < 26 && q.tier === 0 && renderer.getPixelRatio() > 1) {
-        renderer.setPixelRatio(1); renderer.setSize(window.innerWidth, window.innerHeight);
+        envOn = false; scene.environment = null;
+        q.drops++; q.since = secs();
+      } else if (fms > 44 && q.tier === 0 && renderer.getPixelRatio() > 0.76) {
+        setPixelRatio(0.75);
         q.drops++; q.since = secs();
       }
-      q.since = secs();
     }
   }
 
@@ -6789,10 +6804,18 @@ window.RR = window.RR || {};
      ============================================================ */
   const origRender = renderer.render.bind(renderer);
 
+  let lastIdle = 0;
   renderer.render = function (sc, cam) {
     if (sc !== scene || cam !== camera) return origRender(sc, cam);
     if (!window.__painted) window.__painted = 1;
     const t = secs();
+    /* على القوايم والشاشات مش لازم نرسم ٦٠ مرة في الثانية — المشهد واقف.
+       ٤ فريمات في الثانية كفاية وبتوفّر كل شغل الـGPU تحت القايمة. */
+    if (game.state !== 'playing') {
+      if (t - lastIdle < 0.25) return;
+      lastIdle = t;
+    }
+    q.renders = (q.renders || 0) + 1;
     const dt = Math.min(0.1, Math.max(0.0005, t - lastT));
     lastT = t;
 
@@ -6895,6 +6918,7 @@ window.RR = window.RR || {};
     setEnv: function (v) { envOn = !!v; if (!v) scene.environment = null; else if (envHDRI) scene.environment = envHDRI; },
     get env() { return envOn && !!envHDRI; },
     get calls() { return q.calls || 0; },
+    get renders() { return q.renders || 0; },
     get tris() { return q.tris || 0; },
     lock: function (tier) { q.lock = true; q.tier = tier; q.bloom = tier > 0; },
     unlock: function () { q.lock = false; q.since = secs(); },
@@ -6937,7 +6961,7 @@ window.RR = window.RR || {};
     poseCamera: function (p, t) { q.pose = p ? { p: p, t: t } : null; },
     startTrace: function () { q.trace = []; },
     stopTrace: function () { const t = q.trace; q.trace = null; return t; },
-    reset: function () { q.frameMs = 16.7; q.since = secs(); startT = secs(); }
+    reset: function () { q.frameMs = 16.7; q.hist.length = 0; q.since = secs(); startT = secs(); }
   };
 })(window.RR);
 </script>
