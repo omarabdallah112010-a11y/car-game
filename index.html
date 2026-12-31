@@ -2339,6 +2339,847 @@ window.RRTEX = {
 
 </script>
 <script>
+/* ---- city.js ---- */
+/* ============================================================
+   city.js — المدينة والأثاث الحضري
+   كل حاجة هنا مرسومة بالكود (canvas) — مفيش أي أصول خارجية،
+   ومفيش أي طلب شبكة. الهدف: مدينة حقيقية بدراويس وواجهات،
+   وأقل عدد ممكن من draw calls.
+   ============================================================ */
+(function () {
+  'use strict';
+  const T = THREE;
+
+  /* ---------- أطلس الواجهات ----------
+     الأطلس ٩ أعمدة × ٢٥٦ بكسل:
+       عمود (نوع × ٢)     = النافذة مولّعة
+       عمود (نوع × ٢ + ١) = النافذة مطفية
+       عمود ٨             = السطح
+     الخريطة الأساسية (map) والخريطة المضيئة (emissiveMap) بنفس
+     المقاسات والأماكن، فكل خلية بتختار عمود، والخريطة المضيئة
+     هي اللي بتحدد إذا كانت النافذة مولّعة ولا لأ. */
+  const TS = 256;
+  const COLS = 9;
+  const ROOF_COL = 8;
+
+  function noise(g, w, h, amt, alpha) {
+    for (let i = 0; i < amt; i++) {
+      const x = Math.random() * w, y = Math.random() * h;
+      const s = 1 + Math.random() * 2.5;
+      g.fillStyle = 'rgba(0,0,0,' + (alpha * (0.4 + Math.random() * 0.6)).toFixed(3) + ')';
+      g.fillRect(x, y, s, s);
+    }
+  }
+
+  function glassFill(g, x, y, w, h) {
+    const grd = g.createLinearGradient(x, y, x + w * 0.35, y + h);
+    grd.addColorStop(0, '#4a586e');
+    grd.addColorStop(0.5, '#2b3444');
+    grd.addColorStop(1, '#1a1f2b');
+    g.fillStyle = grd;
+    g.fillRect(x, y, w, h);
+    const sk = g.createLinearGradient(x, y, x, y + h * 0.55);
+    sk.addColorStop(0, 'rgba(150,180,225,.30)');
+    sk.addColorStop(1, 'rgba(150,180,225,0)');
+    g.fillStyle = sk;
+    g.fillRect(x, y, w, h * 0.55);
+  }
+
+  /* نوع ٠: برج زجاج */
+  function drawGlassTower(g, S) {
+    g.fillStyle = '#39424f'; g.fillRect(0, 0, S, S);
+    g.fillStyle = '#2c333d'; g.fillRect(0, 0, S, S * 0.10);
+    g.fillStyle = '#2f3743'; g.fillRect(0, S * 0.84, S, S * 0.16);
+    glassFill(g, 6, S * 0.11, S - 12, S * 0.72);
+    g.fillStyle = 'rgba(18,22,30,.85)';
+    for (let i = 1; i < 3; i++) g.fillRect(i * (S / 3) - 2, S * 0.11, 4, S * 0.72);
+    g.fillRect(0, S * 0.47, S, 4);
+    g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(0, S * 0.10, S, 3);
+    noise(g, S, S, 260, 0.10);
+  }
+
+  /* نوع ١: خرسانة حديثة بشرفة */
+  function drawModern(g, S) {
+    const grd = g.createLinearGradient(0, 0, 0, S);
+    grd.addColorStop(0, '#b9b2a4'); grd.addColorStop(1, '#9c9689');
+    g.fillStyle = grd; g.fillRect(0, 0, S, S);
+    noise(g, S, S, 700, 0.10);
+    glassFill(g, S * 0.12, S * 0.10, S * 0.56, S * 0.55);
+    g.strokeStyle = '#e6e1d6'; g.lineWidth = 3;
+    g.strokeRect(S * 0.12, S * 0.10, S * 0.56, S * 0.55);
+    g.fillStyle = '#efe9dc'; g.fillRect(S * 0.09, S * 0.65, S * 0.62, 5);
+    g.fillStyle = 'rgba(70,74,84,.85)';
+    for (let x = S * 0.06; x < S * 0.99; x += S * 0.055) g.fillRect(x, S * 0.70, 4, S * 0.20);
+    g.fillStyle = '#d9d3c6'; g.fillRect(0, S * 0.88, S, S * 0.08);
+    g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(0, S * 0.96, S, S * 0.04);
+  }
+
+  /* نوع ٢: عمارة قديمة بشيش */
+  function drawOldStone(g, S) {
+    const grd = g.createLinearGradient(0, 0, 0, S);
+    grd.addColorStop(0, '#c8a98a'); grd.addColorStop(1, '#a98c70');
+    g.fillStyle = grd; g.fillRect(0, 0, S, S);
+    noise(g, S, S, 900, 0.12);
+    g.fillStyle = '#8f7358'; g.fillRect(0, S * 0.03, S, 6);
+    g.fillStyle = '#e0c8ab'; g.fillRect(0, S * 0.03 + 6, S, 4);
+    for (const x0 of [S * 0.09, S * 0.56]) {
+      glassFill(g, x0, S * 0.18, S * 0.32, S * 0.44);
+      g.strokeStyle = '#6d5641'; g.lineWidth = 5;
+      g.strokeRect(x0, S * 0.18, S * 0.32, S * 0.44);
+      g.fillStyle = '#7a6248';
+      g.fillRect(x0 - S * 0.05, S * 0.18, S * 0.05, S * 0.44);
+      g.fillRect(x0 + S * 0.32, S * 0.18, S * 0.05, S * 0.44);
+      g.fillStyle = '#e6d2b6'; g.fillRect(x0 - S * 0.02, S * 0.62, S * 0.36, 6);
+    }
+    g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(0, S * 0.74, S, S * 0.26);
+    g.fillStyle = '#b0946f'; g.fillRect(0, S * 0.76, S, 3);
+  }
+
+  /* نوع ٣: دور أرضي محلات */
+  function drawShops(g, S) {
+    g.fillStyle = '#3a3f4b'; g.fillRect(0, 0, S, S);
+    noise(g, S, S, 500, 0.12);
+    const sign = ['#8c3a3a', '#2f5a72', '#6a5230', '#3c5a3c'][Math.floor(Math.random() * 4)];
+    g.fillStyle = sign; g.fillRect(0, S * 0.06, S, S * 0.24);
+    g.fillStyle = 'rgba(255,255,255,.5)';
+    for (let i = 0; i < 4; i++) g.fillRect(S * (0.08 + i * 0.22), S * 0.15, S * 0.13, S * 0.07);
+    glassFill(g, S * 0.05, S * 0.34, S * 0.9, S * 0.52);
+    g.fillStyle = 'rgba(20,24,30,.9)';
+    g.fillRect(S * 0.05, S * 0.34, 5, S * 0.52);
+    g.fillRect(S * 0.5, S * 0.34, 5, S * 0.52);
+    g.fillRect(S * 0.95 - 5, S * 0.34, 5, S * 0.52);
+    g.fillStyle = '#2a2f38'; g.fillRect(0, S * 0.86, S, S * 0.14);
+  }
+
+  /* عمود ٨: السطح */
+  function drawRoof(g, S) {
+    g.fillStyle = '#5a5b60'; g.fillRect(0, 0, S, S);
+    noise(g, S, S, 2400, 0.22);
+    g.fillStyle = 'rgba(30,32,38,.55)';
+    for (let i = 0; i < 26; i++) {
+      const x = Math.random() * S, y = Math.random() * S;
+      g.fillRect(x, y, 6 + Math.random() * 26, 3 + Math.random() * 10);
+    }
+    g.strokeStyle = 'rgba(20,22,26,.5)'; g.lineWidth = 4;
+    g.strokeRect(2, 2, S - 4, S - 4);
+  }
+
+  /* نسخة مضيئة: بتفتح النوافذ بس */
+  function drawLit(g, S, type) {
+    const warm = Math.random() < 0.72;
+    const c0 = warm ? '255,214,150' : '198,222,255';
+    const rects = [];
+    if (type === 0) rects.push([6, S * 0.11, S - 12, S * 0.72]);
+    else if (type === 1) rects.push([S * 0.12, S * 0.10, S * 0.56, S * 0.55]);
+    else if (type === 2) { rects.push([S * 0.09, S * 0.18, S * 0.32, S * 0.44]); rects.push([S * 0.56, S * 0.18, S * 0.32, S * 0.44]); }
+    else rects.push([S * 0.05, S * 0.34, S * 0.9, S * 0.52]);
+    for (const r of rects) {
+      const grd = g.createLinearGradient(r[0], r[1], r[0], r[1] + r[3]);
+      const a = type === 3 ? 0.95 : (0.5 + Math.random() * 0.45);
+      grd.addColorStop(0, 'rgba(' + c0 + ',' + (a * 0.95).toFixed(2) + ')');
+      grd.addColorStop(1, 'rgba(' + c0 + ',' + (a * 0.40).toFixed(2) + ')');
+      g.fillStyle = grd;
+      g.fillRect(r[0], r[1], r[2], r[3]);
+    }
+    if (type === 3) {
+      g.fillStyle = 'rgba(255,235,200,.5)';
+      g.fillRect(0, S * 0.06, S, S * 0.24);
+    }
+  }
+
+  function tex(canvas, srgb, aniso) {
+    const t = new T.CanvasTexture(canvas);
+    t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace;
+    t.anisotropy = aniso || 4;
+    t.minFilter = T.LinearMipmapLinearFilter;
+    t.magFilter = T.LinearFilter;
+    t.needsUpdate = true;
+    return t;
+  }
+
+  function facadeAtlas() {
+    const W = TS * COLS, H = TS;
+    const base = document.createElement('canvas'); base.width = W; base.height = H;
+    const lit = document.createElement('canvas'); lit.width = W; lit.height = H;
+    const g = base.getContext('2d');
+    const e = lit.getContext('2d');
+    e.fillStyle = '#000'; e.fillRect(0, 0, W, H);
+    for (let type = 0; type < 4; type++) {
+      for (let v = 0; v < 2; v++) {
+        const ox = (type * 2 + v) * TS;
+        g.save(); g.translate(ox, 0); g.beginPath(); g.rect(0, 0, TS, TS); g.clip();
+        if (type === 0) drawGlassTower(g, TS);
+        else if (type === 1) drawModern(g, TS);
+        else if (type === 2) drawOldStone(g, TS);
+        else drawShops(g, TS);
+        g.restore();
+        if (v === 0) {
+          e.save(); e.translate(ox, 0); e.beginPath(); e.rect(0, 0, TS, TS); e.clip();
+          drawLit(e, TS, type);
+          e.restore();
+        }
+      }
+    }
+    g.save(); g.translate(ROOF_COL * TS, 0); g.beginPath(); g.rect(0, 0, TS, TS); g.clip();
+    drawRoof(g, TS); g.restore();
+    return { map: tex(base, true), emissive: tex(lit, true) };
+  }
+
+  /* ---------- بناء الهندسة المدمجة ---------- */
+  function MeshBuilder() { this.pos = []; this.nor = []; this.uv = []; this.col = []; }
+  MeshBuilder.prototype.quad = function (a, b, c, d, n, uvs, tint) {
+    const tri = [a, b, c, a, c, d];
+    const uv = [uvs[0], uvs[1], uvs[2], uvs[0], uvs[2], uvs[3]];
+    for (let i = 0; i < 6; i++) {
+      this.pos.push(tri[i][0], tri[i][1], tri[i][2]);
+      this.nor.push(n[0], n[1], n[2]);
+      this.uv.push(uv[i][0], uv[i][1]);
+      this.col.push(tint[0], tint[1], tint[2]);
+    }
+  };
+  MeshBuilder.prototype.box = function (cx, y0, cz, w, h, d, tint, rect) {
+    const x0 = cx - w / 2, x1 = cx + w / 2, y1 = y0 + h, z0 = cz - d / 2, z1 = cz + d / 2;
+    const R = function (u, v) { return [rect[0] + u * rect[2], rect[1] + v * rect[3]]; };
+    const uvs = [R(0, 1), R(1, 1), R(1, 0), R(0, 0)];
+    this.quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], uvs, tint);
+    this.quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1], uvs, tint);
+    this.quad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1, 0, 0], uvs, tint);
+    this.quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0], uvs, tint);
+    this.quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0, 1, 0], uvs, tint);
+  };
+  MeshBuilder.prototype.geometry = function () {
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(this.pos, 3));
+    g.setAttribute('normal', new T.Float32BufferAttribute(this.nor, 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2));
+    g.setAttribute('color', new T.Float32BufferAttribute(this.col, 3));
+    g.computeBoundingSphere();
+    return g;
+  };
+
+  function cellRect(col, u0, v0, u1, v1) {
+    return [col / COLS + u0 / COLS, v0, (u1 - u0) / COLS, (v1 - v0)];
+  }
+
+  const TINTS = [
+    [1.00, 0.99, 0.96], [0.94, 0.94, 0.97], [1.00, 0.96, 0.90],
+    [0.88, 0.90, 0.96], [0.96, 0.93, 0.88], [1.00, 1.00, 1.00]
+  ];
+
+  function addBuilding(mb, bx, bz, w, d, h, type, tint, litChance) {
+    const bay = 3.2, floorH = 3.4;
+    const nx = Math.max(1, Math.round(w / bay));
+    const nz = Math.max(1, Math.round(d / bay));
+    const ny = Math.max(1, Math.round(h / floorH));
+    const y0 = -0.6;
+    const roofRect = cellRect(ROOF_COL, 0, 0, 1, 1);
+
+    const face = function (ax, az, bx2, bz2, count, nxDir, nzDir) {
+      for (let fl = 0; fl < ny; fl++) {
+        const ya = y0 + (h * fl) / ny, yb = y0 + (h * (fl + 1)) / ny;
+        const t = fl === 0 ? 3 : type;
+        for (let i = 0; i < count; i++) {
+          const t0 = i / count, t1 = (i + 1) / count;
+          const p0 = [ax + (bx2 - ax) * t0, ya, az + (bz2 - az) * t0];
+          const p1 = [ax + (bx2 - ax) * t1, ya, az + (bz2 - az) * t1];
+          const p2 = [p1[0], yb, p1[2]];
+          const p3 = [p0[0], yb, p0[2]];
+          const col = (t * 2) + ((t === 3 || Math.random() < litChance) ? 0 : 1);
+          const r = cellRect(col, 0, 0, 1, 1);
+          mb.quad(p0, p1, p2, p3, [nxDir, 0, nzDir],
+            [[r[0], r[1] + r[3]], [r[0] + r[2], r[1] + r[3]], [r[0] + r[2], r[1]], [r[0], r[1]]], tint);
+        }
+      }
+    };
+
+    const x0 = bx - w / 2, x1 = bx + w / 2, z0 = bz - d / 2, z1 = bz + d / 2;
+    face(x0, z1, x1, z1, nx, 0, 1);
+    face(x1, z0, x0, z0, nx, 0, -1);
+    face(x1, z1, x1, z0, nz, 1, 0);
+    face(x0, z0, x0, z1, nz, -1, 0);
+
+    const Q = function (u, v) { return [roofRect[0] + u * roofRect[2], roofRect[1] + v * roofRect[3]]; };
+    mb.quad([x0, y0 + h, z1], [x1, y0 + h, z1], [x1, y0 + h, z0], [x0, y0 + h, z0], [0, 1, 0],
+      [Q(0, 0), Q(1, 0), Q(1, 1), Q(0, 1)], [tint[0] * 0.72, tint[1] * 0.72, tint[2] * 0.72]);
+
+    if (Math.random() < 0.55) {
+      mb.box(bx + (Math.random() - 0.5) * w * 0.4, y0 + h, bz + (Math.random() - 0.5) * d * 0.4,
+        w * 0.22, 1.6, d * 0.22, [0.5, 0.51, 0.55], roofRect);
+    }
+  }
+
+  const PERIOD = 420;
+
+  function buildCity(scene) {
+    const atlas = facadeAtlas();
+    const mat = new T.MeshLambertMaterial({
+      map: atlas.map, emissiveMap: atlas.emissive, emissive: 0xffffff,
+      emissiveIntensity: 0, vertexColors: true
+    });
+    const mb = new MeshBuilder();
+    const seedList = [];
+    let z = 6;
+    while (z > -PERIOD + 10) {
+      const gap = 5 + Math.random() * 7;
+      for (const side of [-1, 1]) {
+        if (Math.random() < 0.12) continue;
+        const w = 8 + Math.random() * 13;
+        const d = 8 + Math.random() * 10;
+        const h = 9 + Math.random() * 30;
+        seedList.push({
+          x: side * (15.5 + Math.random() * 20 + w * 0.3), z: z - Math.random() * gap,
+          w: w, d: d, h: h, type: Math.floor(Math.random() * 4)
+        });
+      }
+      z -= gap + 3.5;
+    }
+    for (let i = 0; i < 34; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      seedList.push({
+        x: side * (72 + Math.random() * 90), z: -Math.random() * PERIOD,
+        w: 14 + Math.random() * 22, d: 12 + Math.random() * 14, h: 26 + Math.random() * 62,
+        type: Math.floor(Math.random() * 3), far: true
+      });
+    }
+
+    for (const s of seedList) {
+      const tint = TINTS[Math.floor(Math.random() * TINTS.length)];
+      const litChance = s.far ? 0.22 : 0.42;
+      for (let rep = 0; rep < 2; rep++) {
+        const zl = -s.z - rep * PERIOD;
+        if (zl > 0 || zl < -760) continue;
+        addBuilding(mb, s.x, zl, s.w, s.d, s.h, s.type, tint, litChance);
+      }
+    }
+
+    const mesh = new T.Mesh(mb.geometry(), mat);
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    let s0 = 0;
+    return {
+      mesh: mesh,
+      material: mat,
+      scroll: function (d) {
+        s0 = (s0 + d * 0.4) % PERIOD;
+        mesh.position.z = 80 + s0;
+      }
+    };
+  }
+
+  /* ============================================================
+     الأثاث الحضري: رصيف + كيرب + حاجز + عواكس + أسهم + لوحات
+     ============================================================ */
+  const ROAD_HALF = 5.5;
+
+  function concreteTexture() {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d');
+    g.fillStyle = '#9a978f'; g.fillRect(0, 0, 128, 128);
+    noise(g, 128, 128, 1400, 0.16);
+    g.strokeStyle = 'rgba(60,60,64,.35)'; g.lineWidth = 2;
+    for (let i = 0; i <= 128; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 128); g.stroke(); }
+    g.beginPath(); g.moveTo(0, 64); g.lineTo(128, 64); g.stroke();
+    const t = tex(c, true);
+    t.wrapS = t.wrapT = T.RepeatWrapping;
+    return t;
+  }
+
+  function arrowTexture() {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 128;
+    const g = c.getContext('2d');
+    g.clearRect(0, 0, 64, 128);
+    g.fillStyle = 'rgba(235,240,250,.85)';
+    g.beginPath();
+    g.moveTo(32, 6); g.lineTo(58, 52); g.lineTo(42, 52); g.lineTo(42, 122);
+    g.lineTo(22, 122); g.lineTo(22, 52); g.lineTo(6, 52);
+    g.closePath(); g.fill();
+    return tex(c, true);
+  }
+
+  function adTexture(kind) {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+    const g = c.getContext('2d');
+    if (kind === 0) {
+      const grd = g.createLinearGradient(0, 0, 256, 128);
+      grd.addColorStop(0, '#12365c'); grd.addColorStop(1, '#0a1c33');
+      g.fillStyle = grd; g.fillRect(0, 0, 256, 128);
+      g.fillStyle = '#eaf3ff';
+      g.fillRect(18, 30, 150, 12); g.fillRect(18, 54, 110, 10);
+      g.fillStyle = '#ffcc4d'; g.fillRect(18, 78, 84, 22);
+      g.fillStyle = 'rgba(255,255,255,.16)';
+      g.beginPath(); g.arc(210, 40, 34, 0, 6.3); g.fill();
+    } else {
+      g.fillStyle = '#2b1f2e'; g.fillRect(0, 0, 256, 128);
+      const grd = g.createLinearGradient(0, 0, 0, 128);
+      grd.addColorStop(0, 'rgba(255,120,90,.9)'); grd.addColorStop(1, 'rgba(120,40,60,.2)');
+      g.fillStyle = grd; g.fillRect(0, 84, 256, 44);
+      g.fillStyle = '#fff3e6';
+      g.fillRect(20, 24, 130, 14); g.fillRect(20, 46, 90, 9);
+      g.fillStyle = '#ffd166';
+      g.beginPath(); g.arc(206, 62, 30, 0, 6.3); g.fill();
+    }
+    return tex(c, true);
+  }
+
+  function signTexture() {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+    const g = c.getContext('2d');
+    g.fillStyle = '#f2f4f8'; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = '#c2352c';
+    g.beginPath(); g.arc(64, 64, 60, 0, 6.3); g.fill();
+    g.fillStyle = '#fff';
+    g.beginPath(); g.arc(64, 64, 48, 0, 6.3); g.fill();
+    g.fillStyle = '#1a1c22';
+    g.font = 'bold 62px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('100', 64, 68);
+    return tex(c, true);
+  }
+
+  function frondTexture() {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 256;
+    const g = c.getContext('2d');
+    g.clearRect(0, 0, 128, 256);
+    /* سعفة: ساق + وريقات */
+    g.strokeStyle = '#2f5c33'; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(64, 250); g.lineTo(64, 24); g.stroke();
+    for (let i = 0; i < 26; i++) {
+      const t = i / 26;
+      const y = 240 - t * 214;
+      const len = 62 * Math.sin(Math.PI * (0.16 + t * 0.84)) * (1 - t * 0.35);
+      const w = 4 + (1 - t) * 5;
+      for (const dir of [-1, 1]) {
+        const grd = g.createLinearGradient(64, y, 64 + dir * len, y - 22);
+        grd.addColorStop(0, '#3f8b46');
+        grd.addColorStop(1, '#6fc25c');
+        g.strokeStyle = grd;
+        g.lineWidth = w;
+        g.beginPath();
+        g.moveTo(64, y);
+        g.quadraticCurveTo(64 + dir * len * 0.6, y - 6, 64 + dir * len, y - 20);
+        g.stroke();
+      }
+    }
+    return tex(c, true, 2);
+  }
+
+  function buildStreet(scene) {
+    const mb = new MeshBuilder();
+    const LEN = 420, Z0 = -150;
+
+    /* رصيف + كيرب على الجانبين */
+    for (const s of [-1, 1]) {
+      const xi = s * (ROAD_HALF + 0.35);
+      const xo = s * (ROAD_HALF + 3.2);
+      const y = 0.14;
+      const tint = [1, 1, 1];
+      const rect = [0, 0, 1, 1];
+      /* سطح الرصيف */
+      mb.quad([xi, y, Z0 + LEN / 2], [xo, y, Z0 + LEN / 2], [xo, y, Z0 - LEN / 2], [xi, y, Z0 - LEN / 2],
+        [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], tint);
+      /* وش الكيرب */
+      mb.quad([xi, 0, Z0 + LEN / 2], [xi, 0, Z0 - LEN / 2], [xi, y, Z0 - LEN / 2], [xi, y, Z0 + LEN / 2],
+        [s > 0 ? -1 : 1, 0, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], [0.8, 0.8, 0.8]);
+      /* حافة الرصيف الخارجية */
+      mb.quad([xo, 0, Z0 + LEN / 2], [xo, 0, Z0 - LEN / 2], [xo, y, Z0 - LEN / 2], [xo, y, Z0 + LEN / 2],
+        [s > 0 ? 1 : -1, 0, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], [0.7, 0.7, 0.7]);
+      rect[0] = 0;
+    }
+    const cTex = concreteTexture();
+    cTex.repeat.set(1, 84);
+    const walkMat = new T.MeshLambertMaterial({ map: cTex, color: 0xb9b7b1, vertexColors: true });
+    const walk = new T.Mesh(mb.geometry(), walkMat);
+    walk.frustumCulled = false;
+    scene.add(walk);
+
+    /* حاجز معدني: شعاع + أعمدة كل ٤ متر */
+    const rb = new MeshBuilder();
+    const railTint = [0.85, 0.88, 0.95];
+    const rx = ROAD_HALF + 3.5;
+    for (const s of [-1, 1]) {
+      rb.box(s * rx, 0.62, Z0, 0.12, 0.34, LEN, railTint, [0, 0, 1, 1]);
+      for (let zz = Z0 + LEN / 2; zz > Z0 - LEN / 2; zz -= 4) {
+        rb.box(s * rx, 0, zz, 0.11, 0.95, 0.11, [0.7, 0.72, 0.78], [0, 0, 1, 1]);
+      }
+    }
+    const railMat = new T.MeshLambertMaterial({ color: 0x9aa3b4, vertexColors: true });
+    const rail = new T.Mesh(rb.geometry(), railMat);
+    rail.frustumCulled = false;
+    scene.add(rail);
+
+    /* عواكس على الحاجز */
+    const reflGeo = new T.BoxGeometry(0.14, 0.16, 0.05);
+    const reflMat = new T.MeshBasicMaterial({ color: 0x6a6f7c });
+    const REFL_N = 60;
+    const refl = new T.InstancedMesh(reflGeo, reflMat, REFL_N);
+    refl.frustumCulled = false;
+    scene.add(refl);
+    const reflData = [];
+    for (let i = 0; i < REFL_N; i++) {
+      const s = i % 2 === 0 ? -1 : 1;
+      reflData.push({ x: s * (rx + 0.09), z: Z0 + LEN / 2 - (i >> 1) * 14 });
+    }
+
+    /* أسهم على الأسفلت */
+    const arrowTex = arrowTexture();
+    const arrowMat = new T.MeshBasicMaterial({
+      map: arrowTex, transparent: true, opacity: 0.5, depthWrite: false
+    });
+    const aGeo = new T.PlaneGeometry(0.8, 2.0);
+    aGeo.rotateX(-Math.PI / 2);
+    const ARROW_N = 14;
+    const arrows = new T.InstancedMesh(aGeo, arrowMat, ARROW_N);
+    arrows.frustumCulled = false;
+    scene.add(arrows);
+    const arrowData = [];
+    for (let i = 0; i < ARROW_N; i++) {
+      arrowData.push({ x: [-3.55, 0, 3.55][i % 3], z: -20 - (i >> 1) * 62 });
+    }
+
+    /* لوحات إعلانية (تصميمين) + أعمدة */
+    const adA = adTexture(0), adB = adTexture(1);
+    const panelGeo = new T.PlaneGeometry(8.2, 4.1);
+    const mkAd = function (t) {
+      return new T.MeshLambertMaterial({
+        map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0, side: T.DoubleSide
+      });
+    };
+    const adMats = [mkAd(adA), mkAd(adB)];
+    const AD_N = 8;
+    const adA_Mesh = new T.InstancedMesh(panelGeo, adMats[0], AD_N / 2);
+    const adB_Mesh = new T.InstancedMesh(panelGeo, adMats[1], AD_N / 2);
+    adA_Mesh.frustumCulled = adB_Mesh.frustumCulled = false;
+    scene.add(adA_Mesh, adB_Mesh);
+    const adData = [];
+    for (let i = 0; i < AD_N; i++) {
+      const s = i % 2 === 0 ? -1 : 1;
+      adData.push({ x: s * (ROAD_HALF + 6.8), z: -34 - (i >> 1) * 108, s: s });
+    }
+
+    /* أعمدة اللوحات */
+    const postGeo = new T.BoxGeometry(0.16, 5.0, 0.16);
+    const postMat = new T.MeshLambertMaterial({ color: 0x8a90a0 });
+    const adPosts = new T.InstancedMesh(postGeo, postMat, AD_N * 2);
+    adPosts.frustumCulled = false;
+    scene.add(adPosts);
+
+    /* لافتات سرعة */
+    const sTex = signTexture();
+    const signMat = new T.MeshLambertMaterial({ map: sTex, side: T.DoubleSide });
+    const sGeo = new T.PlaneGeometry(1.5, 1.5);
+    const SIGN_N = 8;
+    const signs = new T.InstancedMesh(sGeo, signMat, SIGN_N);
+    signs.frustumCulled = false;
+    scene.add(signs);
+    const signPosts = new T.InstancedMesh(new T.BoxGeometry(0.1, 2.6, 0.1), postMat, SIGN_N);
+    signPosts.frustumCulled = false;
+    scene.add(signPosts);
+    const signData = [];
+    for (let i = 0; i < SIGN_N; i++) {
+      const s = i % 2 === 0 ? 1 : -1;
+      signData.push({ x: s * (ROAD_HALF + 2.0), z: -26 - (i >> 1) * 96 });
+    }
+
+    const dummy = new T.Object3D();
+    const span = 420;
+    const wrap = function (v) { return ((v % span) + span) % span; };
+
+    function update(d) {
+      for (let i = 0; i < reflData.length; i++) {
+        const r = reflData[i];
+        r.z += d;
+        if (r.z > 30) r.z -= LEN;
+        dummy.position.set(r.x, 0.82, r.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        refl.setMatrixAt(i, dummy.matrix);
+      }
+      refl.instanceMatrix.needsUpdate = true;
+
+      for (let i = 0; i < arrowData.length; i++) {
+        const a = arrowData[i];
+        a.z += d;
+        if (a.z > 20) a.z -= ARROW_N / 2 * 62;
+        dummy.position.set(a.x, 0.035, a.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        arrows.setMatrixAt(i, dummy.matrix);
+      }
+      arrows.instanceMatrix.needsUpdate = true;
+
+      for (let i = 0; i < adData.length; i++) {
+        const a = adData[i];
+        a.z += d;
+        if (a.z > 30) a.z -= AD_N / 2 * 108;
+        dummy.position.set(a.x, 5.0, a.z);
+        dummy.rotation.set(0, a.s > 0 ? -0.35 : 0.35, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        if (i % 2 === 0) adA_Mesh.setMatrixAt(i >> 1, dummy.matrix);
+        else adB_Mesh.setMatrixAt(i >> 1, dummy.matrix);
+        for (let k = 0; k < 2; k++) {
+          dummy.position.set(a.x + (k ? 2.8 : -2.8), 2.5, a.z);
+          dummy.rotation.set(0, 0, 0);
+          dummy.updateMatrix();
+          adPosts.setMatrixAt(i * 2 + k, dummy.matrix);
+        }
+      }
+      adA_Mesh.instanceMatrix.needsUpdate = true;
+      adB_Mesh.instanceMatrix.needsUpdate = true;
+      adPosts.instanceMatrix.needsUpdate = true;
+
+      for (let i = 0; i < signData.length; i++) {
+        const s = signData[i];
+        s.z += d;
+        if (s.z > 24) s.z -= SIGN_N / 2 * 96;
+        dummy.position.set(s.x, 2.5, s.z);
+        dummy.rotation.set(0, s.x > 0 ? -0.5 : 0.5, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        signs.setMatrixAt(i, dummy.matrix);
+        dummy.position.set(s.x, 1.3, s.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.updateMatrix();
+        signPosts.setMatrixAt(i, dummy.matrix);
+      }
+      signs.instanceMatrix.needsUpdate = true;
+      signPosts.instanceMatrix.needsUpdate = true;
+    }
+
+    function setNight(n) {
+      reflMat.color.set('#6a6f7c').lerp(new T.Color('#fff0c8'), Math.min(1, n * 1.2));
+      adMats[0].emissiveIntensity = n * 0.5;
+      adMats[1].emissiveIntensity = n * 0.5;
+      arrowMat.opacity = 0.5 + n * 0.25;
+    }
+
+    update(0);
+    return { update: update, setNight: setNight };
+  }
+
+  /* ============================================================
+     النخل والشجر
+     ============================================================ */
+  function buildPalms(scene) {
+    const PALM_N = 16, SPAN = 20;
+    const trunkGeo = new T.CylinderGeometry(0.11, 0.20, 4.6, 7, 1, true);
+    const trunkMat = new T.MeshLambertMaterial({ color: 0x6a4a30, side: T.DoubleSide });
+    const trunk = new T.InstancedMesh(trunkGeo, trunkMat, PALM_N);
+
+    /* تاج النخلة: ٧ سعفات مدمجة في هندسة واحدة */
+    const fb = new MeshBuilder();
+    const fTex = frondTexture();
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2;
+      const tilt = 0.55 + (i % 3) * 0.16;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const len = 2.5, wid = 1.0;
+      const tipX = ca * len * Math.sin(tilt), tipZ = sa * len * Math.sin(tilt), tipY = Math.cos(tilt) * len;
+      const px = -sa * wid, pz = ca * wid;
+      fb.quad(
+        [-px, 0, -pz], [px, 0, pz], [tipX + px * 0.25, tipY, tipZ + pz * 0.25], [tipX - px * 0.25, tipY, tipZ - pz * 0.25],
+        [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], [1, 1, 1]
+      );
+    }
+    const crownGeo = fb.geometry();
+    const crownMat = new T.MeshLambertMaterial({
+      map: fTex, transparent: true, alphaTest: 0.45, side: T.DoubleSide,
+      color: 0xa9e08c, vertexColors: true
+    });
+    const crown = new T.InstancedMesh(crownGeo, crownMat, PALM_N);
+    trunk.castShadow = true;
+    scene.add(trunk, crown);
+
+    const data = [];
+    for (let i = 0; i < PALM_N; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      data.push({
+        x: side * (ROAD_HALF + 2.7 + Math.random() * 0.7),
+        z: -16 - (i >> 1) * SPAN - Math.random() * 6,
+        s: 1.05 + Math.random() * 0.35,
+        rot: Math.random() * 6.28,
+        lean: (Math.random() - 0.5) * 0.10
+      });
+    }
+    const dummy = new T.Object3D();
+    function update(d) {
+      for (let i = 0; i < data.length; i++) {
+        const p = data[i];
+        p.z += d;
+        if (p.z > 24) p.z -= SPAN * (PALM_N / 2);
+        dummy.position.set(p.x, 2.3 * p.s, p.z);
+        dummy.rotation.set(0, p.rot, p.lean);
+        dummy.scale.set(p.s, p.s, p.s);
+        dummy.updateMatrix();
+        trunk.setMatrixAt(i, dummy.matrix);
+        dummy.position.set(p.x + p.lean * 2.2, 4.35 * p.s, p.z);
+        dummy.rotation.set(0, p.rot, 0);
+        dummy.updateMatrix();
+        crown.setMatrixAt(i, dummy.matrix);
+      }
+      trunk.instanceMatrix.needsUpdate = true;
+      crown.instanceMatrix.needsUpdate = true;
+    }
+    update(0);
+    return { update: update };
+  }
+
+  /* شجيرات قصيرة على الرصيف */
+  function buildShrubs(scene) {
+    const N = 40;
+    const geo = new T.IcosahedronGeometry(0.55, 0);
+    const mat = new T.MeshLambertMaterial({ color: 0x2f6b3a, flatShading: true });
+    const mesh = new T.InstancedMesh(geo, mat, N);
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    const data = [];
+    for (let i = 0; i < N; i++) {
+      const s = i % 2 === 0 ? -1 : 1;
+      data.push({
+        x: s * (ROAD_HALF + 1.7 + Math.random() * 0.6),
+        z: -10 - i * 9 - Math.random() * 4,
+        s: 0.7 + Math.random() * 0.7
+      });
+    }
+    const dummy = new T.Object3D();
+    function update(d) {
+      for (let i = 0; i < data.length; i++) {
+        const p = data[i];
+        p.z += d;
+        if (p.z > 22) p.z -= N * 9;
+        dummy.position.set(p.x, 0.35 * p.s, p.z);
+        dummy.rotation.set(0, i, 0);
+        dummy.scale.set(p.s, p.s * 0.8, p.s);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(i, dummy.matrix);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+    update(0);
+    return { update: update };
+  }
+
+  /* ============================================================
+     أعمدة النور: عمود + دراع + رأس مضيء + هالة + بركة نور
+     ============================================================ */
+  function radialTexture(inner, outer) {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d');
+    const grd = g.createRadialGradient(64, 64, 2, 64, 64, 64);
+    grd.addColorStop(0, inner);
+    grd.addColorStop(1, outer);
+    g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+    return tex(c, true);
+  }
+
+  function buildLamps(scene) {
+    const N = 14, SPAN = 26;
+    const postGeo = new T.CylinderGeometry(0.08, 0.12, 5.4, 7);
+    const postMat = new T.MeshLambertMaterial({ color: 0x5a6478 });
+    const posts = new T.InstancedMesh(postGeo, postMat, N);
+
+    /* الدراع + الرأس في هندسة واحدة */
+    const ab = new MeshBuilder();
+    const tint = [1, 1, 1];
+    ab.box(0.55, 5.25, 0, 1.25, 0.12, 0.14, tint, [0, 0, 1, 1]);
+    ab.box(1.15, 5.10, 0, 0.55, 0.16, 0.30, [0.9, 0.9, 0.95], [0, 0, 1, 1]);
+    const armMat = new T.MeshLambertMaterial({ color: 0x6b7488, vertexColors: true });
+    const arms = new T.InstancedMesh(ab.geometry(), armMat, N);
+
+    const headGeo = new T.PlaneGeometry(0.75, 0.30);
+    headGeo.rotateX(-Math.PI / 2);
+    const headMat = new T.MeshBasicMaterial({ color: 0x3a3f52 });
+    const heads = new T.InstancedMesh(headGeo, headMat, N);
+
+    const glowGeo = new T.PlaneGeometry(4.2, 4.2);
+    const glowMat = new T.MeshBasicMaterial({
+      map: radialTexture('rgba(255,226,160,.85)', 'rgba(255,190,110,0)'),
+      transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, fog: false
+    });
+    const glows = new T.InstancedMesh(glowGeo, glowMat, N);
+
+    const poolGeo = new T.PlaneGeometry(10, 17);
+    poolGeo.rotateX(-Math.PI / 2);
+    const poolMat = new T.MeshBasicMaterial({
+      map: radialTexture('rgba(255,226,160,.5)', 'rgba(255,200,120,0)'),
+      transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, fog: false
+    });
+    const pools = new T.InstancedMesh(poolGeo, poolMat, N);
+
+    posts.frustumCulled = arms.frustumCulled = heads.frustumCulled = false;
+    glows.frustumCulled = pools.frustumCulled = false;
+    scene.add(posts, arms, heads, glows, pools);
+
+    const data = [];
+    for (let i = 0; i < N; i++) {
+      const side = i % 2 === 0 ? 1 : -1;
+      data.push({ x: side * (ROAD_HALF + 3.9), z: -20 - (i >> 1) * SPAN, side: side });
+    }
+    const dummy = new T.Object3D();
+    function update(d) {
+      for (let i = 0; i < data.length; i++) {
+        const l = data[i];
+        l.z += d;
+        if (l.z > 26) l.z -= SPAN * (N / 2);
+        dummy.position.set(l.x, 2.7, l.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        posts.setMatrixAt(i, dummy.matrix);
+
+        dummy.position.set(l.x - l.side * 0.6, 0, l.z);
+        dummy.rotation.set(0, l.side > 0 ? Math.PI : 0, 0);
+        dummy.updateMatrix();
+        arms.setMatrixAt(i, dummy.matrix);
+
+        dummy.position.set(l.x - l.side * 1.75, 5.06, l.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.updateMatrix();
+        heads.setMatrixAt(i, dummy.matrix);
+
+        dummy.position.set(l.x - l.side * 1.75, 5.0, l.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.updateMatrix();
+        glows.setMatrixAt(i, dummy.matrix);
+
+        dummy.position.set(l.x - l.side * 2.6, 0.03, l.z);
+        dummy.updateMatrix();
+        pools.setMatrixAt(i, dummy.matrix);
+      }
+      posts.instanceMatrix.needsUpdate = true;
+      arms.instanceMatrix.needsUpdate = true;
+      heads.instanceMatrix.needsUpdate = true;
+      glows.instanceMatrix.needsUpdate = true;
+      pools.instanceMatrix.needsUpdate = true;
+    }
+    function setNight(n) {
+      headMat.color.set('#3a3f52').lerp(new T.Color('#ffe6b0'), n);
+      glowMat.opacity = n * 0.55;
+      poolMat.opacity = n * 0.5;
+      glows.visible = n > 0.05;
+      pools.visible = n > 0.02;
+    }
+    update(0);
+    setNight(0);
+    return { update: update, setNight: setNight };
+  }
+
+  window.RRCITY = {
+    buildCity: buildCity,
+    buildStreet: buildStreet,
+    buildPalms: buildPalms,
+    buildShrubs: buildShrubs,
+    buildLamps: buildLamps,
+    MeshBuilder: MeshBuilder,
+    cellRect: cellRect,
+    COLS: COLS,
+    ROOF_COL: ROOF_COL
+  };
+})();
+
+</script>
+  <script>
 /* ---- track.js ---- */
 /* ============================================================
    track.js — عالم اللعبة
@@ -2490,7 +3331,7 @@ window.RR = window.RR || {};
     scene.environment = envMaps[0];
 
     /* ---------- ضباب ---------- */
-    const fog = new T.Fog(0x223, 85, 265);
+    const fog = new T.Fog(0x223, 110, 330);
     scene.fog = fog;
 
     /* ---------- إضاءة ---------- */
@@ -2621,87 +3462,19 @@ window.RR = window.RR || {};
     dashes.instanceMatrix.needsUpdate = true;
     scene.add(dashes);
 
-    /* حواجز معدنية على الجانبين */
-    const railMat = new T.MeshLambertMaterial({ color: 0x6b7891 });
-    for (const s of [-1, 1]) {
-      const rail = new T.Mesh(new T.BoxGeometry(0.16, 0.5, ROAD_LEN), railMat);
-      rail.position.set(s * (ROAD_W / 2 + 0.95), 0.55, -150);
-      rail.castShadow = true;
-      scene.add(rail);
-    }
 
-    /* ---------- المدينة ---------- */
-    const bldTex = buildingTexture();
-    const bldMats = [0x93a0bb, 0x76829e, 0xa7b3c9, 0x6b7691].map(function (c) {
-      return new T.MeshLambertMaterial({
-        color: c, map: bldTex, emissive: 0xffffff,
-        emissiveMap: bldTex, emissiveIntensity: 0
-      });
-    });
-    const roofMat = new T.MeshLambertMaterial({ color: 0x2c3550 });
-    const buildings = [];
-    for (let i = 0; i < 26; i++) {
-      const side = i % 2 === 0 ? -1 : 1;
-      const w = 6 + Math.random() * 12;
-      const h = 7 + Math.random() * 26;
-      const b = new T.Mesh(new T.BoxGeometry(w, h, w * 0.85), bldMats[i % bldMats.length]);
-      b.position.set(side * (27 + Math.random() * 34), h / 2 - 0.4, -26 - i * 8 - Math.random() * 9);
-      scene.add(b);
-      buildings.push(b);
-      /* سطح + صندوق خدمات فوق المبنى */
-      const roof = new T.Mesh(new T.BoxGeometry(w * 0.98, 0.35, w * 0.83), roofMat);
-      roof.position.set(b.position.x, h - 0.15, b.position.z);
-      scene.add(roof);
-      if (Math.random() < 0.6) {
-        const box = new T.Mesh(new T.BoxGeometry(w * 0.28, 1.6, w * 0.24), roofMat);
-        box.position.set(b.position.x + (Math.random() - 0.5) * w * 0.4, h + 0.8, b.position.z);
-        scene.add(box);
-      }
-    }
+    /* ---------- المدينة ----------
+       mesh واحد مدمج: واجهات حقيقية + سكاي لاين بعيد.
+       (city.js — التفاصيل هناك) */
+    const city = window.RRCITY ? window.RRCITY.buildCity(scene) : null;
 
-    /* ---------- النخل (InstancedMesh) ---------- */
-    const PALM_N = 16, PALM_SPAN = 20;
-    const trunkGeo = new T.CylinderGeometry(0.13, 0.22, 4.8, 6);
-    const trunkMat = new T.MeshLambertMaterial({ color: 0x6b4b2f });
-    const crownGeo = new T.ConeGeometry(2.0, 1.0, 7);
-    const crownMat = new T.MeshLambertMaterial({ color: 0x2f6b3a });
-    const palmTrunk = new T.InstancedMesh(trunkGeo, trunkMat, PALM_N);
-    const palmCrown = new T.InstancedMesh(crownGeo, crownMat, PALM_N);
-    palmTrunk.castShadow = true;
-    scene.add(palmTrunk, palmCrown);
-    const palms = [];
-    for (let i = 0; i < PALM_N; i++) {
-      const side = i % 2 === 0 ? -1 : 1;
-      palms.push({
-        x: side * (ROAD_W / 2 + 4.4 + Math.random() * 2.4),
-        z: -16 - (i >> 1) * PALM_SPAN - Math.random() * 6,
-        s: 0.85 + Math.random() * 0.4
-      });
-    }
-
+    /* ---------- الشارع: رصيف + كيرب + حاجز + عواكس + أسهم + لوحات ---------- */
+    const street = window.RRCITY ? window.RRCITY.buildStreet(scene) : null;
+    /* ---------- النخل + الشجيرات ---------- */
+    const palms = window.RRCITY ? window.RRCITY.buildPalms(scene) : null;
+    const shrubs = window.RRCITY ? window.RRCITY.buildShrubs(scene) : null;
     /* ---------- أعمدة النور + برك النور على الأسفلت ---------- */
-    const LAMP_N = 14, LAMP_SPAN = 26;
-    const poolGeo = new T.PlaneGeometry(9, 15);
-    poolGeo.rotateX(-Math.PI / 2);
-    const poolMat = new T.MeshBasicMaterial({
-      map: radialTexture('rgba(255,226,160,.55)', 'rgba(255,200,120,0)'),
-      transparent: true, opacity: 0, depthWrite: false,
-      blending: T.AdditiveBlending, fog: false
-    });
-    const pools = new T.InstancedMesh(poolGeo, poolMat, LAMP_N);
-    scene.add(pools);
-    const postGeo = new T.CylinderGeometry(0.08, 0.11, 5.6, 6);
-    const postMat = new T.MeshLambertMaterial({ color: 0x5a6478 });
-    const headGeo = new T.SphereGeometry(0.26, 8, 6);
-    const lampHeadMat = new T.MeshBasicMaterial({ color: 0x3a3f52 });
-    const lampPost = new T.InstancedMesh(postGeo, postMat, LAMP_N);
-    const lampHead = new T.InstancedMesh(headGeo, lampHeadMat, LAMP_N);
-    scene.add(lampPost, lampHead);
-    const lamps = [];
-    for (let i = 0; i < LAMP_N; i++) {
-      const side = i % 2 === 0 ? 1 : -1;
-      lamps.push({ x: side * (ROAD_W / 2 + 1.6), z: -20 - (i >> 1) * LAMP_SPAN });
-    }
+    const lamps = window.RRCITY ? window.RRCITY.buildLamps(scene) : null;
 
     /* ---------- المطر ---------- */
     const RAIN_N = 380;
@@ -2773,13 +3546,13 @@ window.RR = window.RR || {};
 
     /* ---------- تدرّج السما والألوان ---------- */
     const KEYS = [
-      { t: 0.00, sky: ['#0a1430', '#1e2f5c', '#5b4b80', '#ffb185', '#101c34'], fog: '#232244', sun: '#ffc79a', sunI: 1.6, hemiI: 0.9, star: 0.25, lamp: 0.55, road: '#5c6070', ground: '#16241d' },
-      { t: 0.10, sky: ['#2f6fb5', '#5ea3dd', '#9fd0ee', '#ffe3b0', '#8fb6d8'], fog: '#bcd6ea', sun: '#fff2d6', sunI: 2.5, hemiI: 1.35, star: 0.00, lamp: 0.00, road: '#8d8f96', ground: '#2a3d2a' },
-      { t: 0.45, sky: ['#3f83c4', '#68a8dd', '#a8d2ec', '#ffdca8', '#9dc0da'], fog: '#b8d2e6', sun: '#fff0d0', sunI: 2.4, hemiI: 1.3, star: 0.00, lamp: 0.00, road: '#8b8d94', ground: '#2a3d2a' },
-      { t: 0.58, sky: ['#12203f', '#3a2a5e', '#8a4a5c', '#ff8a5c', '#2a2044'], fog: '#2a2450', sun: '#ffb27a', sunI: 1.9, hemiI: 0.95, star: 0.2, lamp: 0.65, road: '#5e5f68', ground: '#1d2a22' },
+      { t: 0.00, sky: ['#0a1430', '#1e2f5c', '#5b4b80', '#ffb185', '#101c34'], fog: '#232244', sun: '#ffc79a', sunI: 1.6, hemiI: 1.1, star: 0.25, lamp: 0.55, road: '#5c6070', ground: '#22321f' },
+      { t: 0.10, sky: ['#2f6fb5', '#5ea3dd', '#9fd0ee', '#ffe3b0', '#8fb6d8'], fog: '#bcd6ea', sun: '#fff2d6', sunI: 2.5, hemiI: 1.85, star: 0.00, lamp: 0.00, road: '#8d8f96', ground: '#3f5a38' },
+      { t: 0.45, sky: ['#3f83c4', '#68a8dd', '#a8d2ec', '#ffdca8', '#9dc0da'], fog: '#b8d2e6', sun: '#fff0d0', sunI: 2.4, hemiI: 1.8, star: 0.00, lamp: 0.00, road: '#8b8d94', ground: '#3f5a38' },
+      { t: 0.58, sky: ['#12203f', '#3a2a5e', '#8a4a5c', '#ff8a5c', '#2a2044'], fog: '#2a2450', sun: '#ffb27a', sunI: 1.9, hemiI: 1.1, star: 0.2, lamp: 0.65, road: '#5e5f68', ground: '#26361f' },
       { t: 0.70, sky: ['#02040c', '#060b1a', '#0e1634', '#232254', '#0a0f1e'], fog: '#0a0f1e', sun: '#8fa8ff', sunI: 0.35, hemiI: 0.7, star: 0.95, lamp: 1.0, road: '#41465a', ground: '#101827' },
       { t: 0.90, sky: ['#02040c', '#060b1a', '#0e1634', '#232254', '#0a0f1e'], fog: '#0a0f1e', sun: '#8fa8ff', sunI: 0.35, hemiI: 0.7, star: 0.95, lamp: 1.0, road: '#41465a', ground: '#101827' },
-      { t: 1.00, sky: ['#0a1430', '#1e2f5c', '#5b4b80', '#ffb185', '#101c34'], fog: '#232244', sun: '#ffc79a', sunI: 1.6, hemiI: 0.9, star: 0.25, lamp: 0.55, road: '#5c6070', ground: '#16241d' }
+      { t: 1.00, sky: ['#0a1430', '#1e2f5c', '#5b4b80', '#ffb185', '#101c34'], fog: '#232244', sun: '#ffc79a', sunI: 1.6, hemiI: 0.9, star: 0.25, lamp: 0.55, road: '#5c6070', ground: '#22321f' }
     ];
     const SKY_POS = [0, 0.2, 0.32, 0.44, 1.0];
     const cA = new T.Color(), cB = new T.Color();
@@ -2815,8 +3588,6 @@ window.RR = window.RR || {};
 
     /* ---------- تحديث ---------- */
     const dummy = new T.Object3D();
-    const bldMat = bldMats[0];
-    const lampPool = poolMat;
 
     function updateLight(timeOfDay, headlightIntensity) {
       const k = lerpKeys(timeOfDay);
@@ -2826,13 +3597,13 @@ window.RR = window.RR || {};
       sun.intensity = k.sunI;
       hemi.intensity = k.hemiI;
       starMat.opacity = k.star;
-      for (let i = 0; i < bldMats.length; i++) bldMats[i].emissiveIntensity = k.lamp * 0.95;
+      if (city) city.material.emissiveIntensity = k.lamp * 1.05;
       roadMat.color.set(k.road);
       roadMat.roughness = 0.62 - k.lamp * 0.26;
       groundMat.color.set(k.ground);
       shoulderMat.color.set(k.road).lerp(cB.set('#8a94ad'), 0.3);
-      lampHeadMat.color.set('#3a3f52').lerp(cB.set('#ffe6b0'), k.lamp);
-      lampPool.opacity = k.lamp * 0.5;
+      if (street) street.setNight(k.lamp);
+      if (lamps) lamps.setNight(k.lamp);
       const sunY = 30 + Math.sin(timeOfDay * Math.PI * 2) * 26;
       sunSprite.position.set(-40, sunY, -150);
       sunGlow.position.set(-40, sunY, -152);
@@ -2852,53 +3623,12 @@ window.RR = window.RR || {};
     function scrollWorld(d, dt) {
       dashes.position.z = (dashes.position.z + d) % DASH_GAP;
 
-      for (let i = 0; i < buildings.length; i++) {
-        const b = buildings[i];
-        b.position.z += d * 0.4;
-        if (b.position.z > 26) b.position.z -= 210;
-      }
+      if (city) city.scroll(d);
 
-      for (let i = 0; i < palms.length; i++) {
-        const p = palms[i];
-        p.z += d;
-        if (p.z > 24) p.z -= PALM_SPAN * (PALM_N / 2);
-      }
-      for (let i = 0; i < palms.length; i++) {
-        const p = palms[i];
-        dummy.position.set(p.x, 2.4 * p.s, p.z);
-        dummy.rotation.set(0, 0, 0);
-        dummy.scale.set(p.s, p.s, p.s);
-        dummy.updateMatrix();
-        palmTrunk.setMatrixAt(i, dummy.matrix);
-        dummy.position.set(p.x, 5.1 * p.s, p.z);
-        dummy.updateMatrix();
-        palmCrown.setMatrixAt(i, dummy.matrix);
-      }
-      palmTrunk.instanceMatrix.needsUpdate = true;
-      palmCrown.instanceMatrix.needsUpdate = true;
-
-      for (let i = 0; i < lamps.length; i++) {
-        const l = lamps[i];
-        l.z += d;
-        if (l.z > 26) l.z -= LAMP_SPAN * (LAMP_N / 2);
-      }
-      for (let i = 0; i < lamps.length; i++) {
-        const l = lamps[i];
-        dummy.position.set(l.x, 2.8, l.z);
-        dummy.rotation.set(0, 0, 0);
-        dummy.scale.set(1, 1, 1);
-        dummy.updateMatrix();
-        lampPost.setMatrixAt(i, dummy.matrix);
-        dummy.position.set(l.x, 5.55, l.z);
-        dummy.updateMatrix();
-        lampHead.setMatrixAt(i, dummy.matrix);
-        dummy.position.set(l.x * 0.72, 0.02, l.z);
-        dummy.updateMatrix();
-        pools.setMatrixAt(i, dummy.matrix);
-      }
-      lampPost.instanceMatrix.needsUpdate = true;
-      lampHead.instanceMatrix.needsUpdate = true;
-      pools.instanceMatrix.needsUpdate = true;
+      if (street) street.update(d);
+      if (palms) palms.update(d);
+      if (shrubs) shrubs.update(d);
+      if (lamps) lamps.update(d);
     }
 
     function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
