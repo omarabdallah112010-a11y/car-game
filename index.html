@@ -71,7 +71,7 @@ button:focus-visible,.sw:focus-visible,.toggle:focus-visible{
   background:
     linear-gradient(180deg,rgba(3,5,12,.72),rgba(3,5,12,.18) 16%,transparent 30%),
     linear-gradient(0deg,rgba(3,5,12,.7),rgba(3,5,12,.14) 18%,transparent 32%);
-  transition:opacity .35s ease;
+  transition:opacity .16s ease;
 }
 /* على القوايم نخفّف التعتيم عشان منظر العربية يبان */
 body.screen-open .scrim{opacity:.22}
@@ -84,7 +84,7 @@ body.screen-open .scrim{opacity:.22}
   padding:calc(10px + env(safe-area-inset-top)) 12px 0;
   display:flex;flex-direction:column;gap:10px;
   pointer-events:none;
-  opacity:1;transition:opacity .3s ease;
+  opacity:1;transition:opacity .16s ease;
 }
 .hud.off{opacity:0;pointer-events:none}
 .hud-row{display:flex;align-items:flex-start;gap:8px}
@@ -255,10 +255,10 @@ body.screen-open .scrim{opacity:.22}
     linear-gradient(180deg,rgba(4,7,16,.3) 0%,rgba(4,7,16,.46) 40%,rgba(4,7,16,.74) 100%),
     radial-gradient(120% 55% at 50% 0%,rgba(30,46,92,.28),transparent 70%);
   opacity:0;visibility:hidden;pointer-events:none;
-  transition:opacity .28s ease,visibility .28s;
+  transition:opacity .15s ease,visibility .15s;
 }
 .overlay.show{opacity:1;visibility:visible;pointer-events:auto}
-.overlay .panel{transform:translateY(16px) scale(.98)}
+.overlay .panel{transform:translateY(10px) scale(.985)}
 .overlay.show .panel{transform:translateY(0) scale(1)}
 
 .panel{
@@ -274,7 +274,7 @@ body.screen-open .scrim{opacity:.22}
     linear-gradient(180deg,#141b30,#0a0e1c 58%);
   box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.07);
   text-align:center;
-  transition:transform .34s cubic-bezier(.2,.9,.25,1);
+  transition:transform .17s cubic-bezier(.2,.9,.25,1);
 }
 /* خط لوني رفيع فوق كل شاشة */
 .panel::before{
@@ -1160,6 +1160,9 @@ html,body{overscroll-behavior:none}
 .credits span{display:block}
 .credits b{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.58);font-weight:700;margin-inline-end:4px}
 .credits a{color:rgba(255,255,255,.72);text-decoration:underline;text-underline-offset:2px}
+
+/* لمسة فورية: الضغط بيتشاف على طول قبل أي شغل تاني */
+button.tap{transform:scale(.94) !important;filter:brightness(1.18) !important;transition:none !important}
 
 </style>
 </head>
@@ -4106,6 +4109,7 @@ window.RR = window.RR || {};
     return s;
   }
 
+  let _gCacheSig = '', _gCacheHtml = '';
   function renderGarage(d) {
     garageData = d;
     el.garageCoins.textContent = d.coins;
@@ -4113,6 +4117,8 @@ window.RR = window.RR || {};
     for (let i = 0; i < tabs.length; i++) {
       tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === garageTab);
     }
+    const sig = garageTab + '|' + d.coins + '|' + JSON.stringify(d.levels) + '|' + JSON.stringify(d.look) + '|' + (d.perf ? d.perf.length : 0);
+    if (sig === _gCacheSig && _gCacheHtml) { el.garageBody.innerHTML = _gCacheHtml; return; }
     let html = '';
     if (garageTab === 'perf') {
       html += '<div class="gsection"><h3>تطوير الأداء — بيفضل معاك على طول</h3>';
@@ -4188,6 +4194,7 @@ window.RR = window.RR || {};
       html += '</div>';
     }
     el.garageBody.innerHTML = html;
+    _gCacheSig = sig; _gCacheHtml = html;
   }
 
   function setGarageTab(tab) { garageTab = tab; if (garageData) renderGarage(garageData); }
@@ -5884,6 +5891,20 @@ window.RR = window.RR || {};
 
   window.__booted = true;
 })(window.RR);
+
+/* لمسة فورية: علامة الضغط بتتحط على طول قبل أي شغل */
+(function () {
+  var cur = null;
+  document.addEventListener('pointerdown', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (cur) cur.classList.remove('tap');
+    cur = b;
+    if (b) b.classList.add('tap');
+  }, { passive: true, capture: true });
+  var clear = function () { if (cur) { cur.classList.remove('tap'); cur = null; } };
+  document.addEventListener('pointerup', clear, { passive: true });
+  document.addEventListener('pointercancel', clear, { passive: true });
+})();
 
 /* ---- fx.js ---- */
 /* ============================================================
