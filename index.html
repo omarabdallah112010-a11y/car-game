@@ -1232,7 +1232,7 @@ button.tap{transform:scale(.94) !important;filter:brightness(1.18) !important;tr
         <span class="q-stage">مرحلة <b id="stageLbl">1/5</b></span>
         <span class="q-dist"><b id="distHud">0</b> كم</span>
         <span class="q-shield hidden" id="shieldChip"><svg class="gi" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2l5 2v4c0 3-2.2 5-5 6-2.8-1-5-3-5-6V4z"/></svg> <b id="shieldLbl">0</b></span>
-        <span class="q-race" id="raceChip"><svg class="gi" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14V3"/><path d="M4 3.5h7l-1.4 2.5L11 8.5H4"/></svg> <b id="raceLbl">1/2</b><i id="raceGap">0م</i></span>
+        <span class="q-race" id="raceChip"><b id="raceLbl">1/2</b><i id="raceGap">0 متر</i></span>
       </div>
       <div class="spacer"></div>
       <div class="scorebox">
@@ -4178,7 +4178,7 @@ window.RR = window.RR || {};
         el.raceChip.classList.remove('hidden');
         el.raceChip.classList.toggle('second', d.race.pos !== 1);
         el.raceLbl.textContent = d.race.pos + '/2';
-        el.raceGap.textContent = d.race.gap + 'م';
+        el.raceGap.textContent = d.race.gap + ' متر';
         el.raceChip.title = 'الخصم مستوى ' + (d.race.level || 1);
       } else {
         el.raceChip.classList.add('hidden');
