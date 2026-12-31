@@ -3919,7 +3919,7 @@ window.RR = window.RR || {};
     raceChip: $('raceChip'), raceLbl: $('raceLbl'), raceGap: $('raceGap'),
     gold: $('gold'), gems: $('gems'), distHud: $('distHud'), speedBarHud: $('speedBarHud'),
     flash: $('flash'), toast: $('toast'),
-    start: $('startScreen'), garage: $('garageScreen'), pause: $('pauseScreen'),
+    start: $('startScreen'), garage: $('garageScreen'), pause: $('pauseScreen'), missions: $('missionsScreen'),
     over: $('overScreen'), stage: $('stageScreen'), win: $('winScreen'), boot: $('bootErr'),
     startStats: $('startStats'), diffHint: $('diffHint'),
     garageBody: $('garageBody'), garageCoins: $('garageCoins'),
@@ -3927,7 +3927,7 @@ window.RR = window.RR || {};
   };
 
   const screens = {
-    start: el.start, garage: el.garage, pause: el.pause,
+    start: el.start, garage: el.garage, pause: el.pause, missions: el.missions,
     over: el.over, stage: el.stage, win: el.win
   };
 
@@ -3935,6 +3935,9 @@ window.RR = window.RR || {};
 
   /* ---------- الشاشات ---------- */
   function show(name) {
+    /* حارس: لو الاسم مش موجود في الخريطة منعملش حاجة — قبل كده
+       show('missions') كان بيقفل كل الشاشات ويفتح ولا حاجة */
+    if (name && !screens[name]) return;
     Object.keys(screens).forEach(function (k) {
       if (screens[k]) screens[k].classList.toggle('show', k === name);
     });
